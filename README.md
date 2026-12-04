@@ -16,7 +16,11 @@ It runs in any modern browser on phone, tablet or computer. Nothing to download.
    and hull plates can shield what matters. Destroy the enemy cockpit to win.
 4. **Upgrade.** Spend the credits you win on better parts, then take on the next contact.
 
-Want a different look? Tap **Paint** in the corner of the 3D view to pick a colour scheme for your ship.
+Want a different look? Tap **Paint** in the corner of the 3D view to pick a colour scheme for your ship,
+or **Expand** to see it full screen.
+
+On a phone, battles fill the whole screen. Tap **Plans** to show both ships' blueprints for precise aiming,
+and tap the battle log to read more of it.
 
 Beat all five contacts to unlock **endless mode**: a new system every wave, tougher ships, a boss every
 10th wave, salvage picks, pilot perks, and stardust for permanent upgrades between runs.

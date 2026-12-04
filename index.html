@@ -172,8 +172,15 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px)}
 .paintbox{position:absolute;top:8px;right:8px;left:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 .paintbox>*{pointer-events:auto}
+.vbtns{display:flex;gap:6px}
+.brow{display:none}
+/* expanded dock view: the ship fills the screen */
+.view.big{position:fixed;inset:0;z-index:8;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;aspect-ratio:auto;border:0;border-radius:0}
+.view.big .paintbox{top:calc(10px + env(safe-area-inset-top,0px))}
+.view.big .tag3{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body.viewbig{overflow:hidden}
 .pbtn{display:flex;align-items:center;gap:6px;background:rgba(3,12,28,.7);border:1px solid var(--line2);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;font-weight:600;min-height:32px}
-.pbtn::before{content:'';width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--h,#8f9bab) 0 58%,var(--a,#ffc928) 58% 100%);border:1px solid rgba(255,255,255,.5)}
+#paintBtn::before{content:'';width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--h,#8f9bab) 0 58%,var(--a,#ffc928) 58% 100%);border:1px solid rgba(255,255,255,.5)}
 .pbtn[aria-expanded=true]{border-color:var(--sel)}
 .paint{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;overflow-x:auto;padding:6px 8px;background:rgba(3,12,28,.82);border:1px solid var(--line2);border-radius:12px;font-size:14px;color:var(--mute)}
 .paint .sw{flex:none;width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--line2);background:linear-gradient(135deg,var(--h) 0 58%,var(--a) 58% 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
@@ -211,13 +218,28 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
   #bgrid{order:4;margin-top:12px}.bench>div:last-child{order:6;margin-top:12px}
 }
 @media(max-width:699px){
-  /* battle: shrink the 3D scene so the aim plans and action buttons fit below it */
-  .arena{aspect-ratio:auto;height:clamp(190px,calc(100vh - 390px),60vh);height:clamp(190px,calc(100svh - 390px),60svh);max-height:none}
-  .hud3{padding:8px 10px}
-  .tacs{margin-top:8px;gap:8px}
-  .console{margin-top:8px}
-  .tinfo{font-size:14px;line-height:1.35}
-  .acts .btn{min-height:46px}
+  /* dry dock: the 3D view runs edge to edge */
+  #build .view:not(.big){width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:0}
+  /* battle: full screen, the 3D scene behind everything, controls floating over the bottom */
+  body.inbattle{overflow:hidden}
+  body.inbattle .top,body.inbattle .foot{display:none}
+  #battle{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;background:#02060f}
+  #battle .arena{position:absolute;inset:0;height:auto;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
+  .hud3{padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 18px max(10px,env(safe-area-inset-left,0px))}
+  .tacs{position:relative;z-index:4;margin:0;gap:8px;padding:8px 10px 2px;background:rgba(2,6,15,.72);border-top:1px solid var(--line)}
+  body:not(.plans) .tacs{display:none}
+  .console{position:relative;z-index:4;margin:0;display:flex;flex-direction:column;padding:22px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(2,6,15,0),rgba(2,6,15,.82) 22px,rgba(2,6,15,.9))}
+  body.plans .console{padding-top:8px;background:rgba(2,6,15,.9)}
+  .brow{display:flex;gap:6px;align-items:center;order:1;margin-bottom:6px}
+  .brow .pbtn{min-height:30px;padding:2px 12px}
+  .brow .pbtn[aria-pressed=true]{border-color:var(--sel)}
+  .log{order:2;margin:0 0 6px;padding:3px 8px;font-size:13px;max-height:1.75em;overflow:hidden;cursor:pointer;background:rgba(4,20,45,.7)}
+  .log.open{max-height:8.5em;overflow:auto}
+  .tinfo{order:3;font-size:13px;line-height:1.35;margin-bottom:6px;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .acts{order:4;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .acts .btn{min-height:54px;padding:0 4px;font-size:14px;line-height:1.15}
+  .acts .btn.go{font-size:19px}
+  .acts .btn small{font-size:11px;margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){.float,.shake{animation-duration:.01s}}
 </style>
@@ -233,7 +255,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
     <div class="panel">
       <h2>Dry dock</h2>
       <details class="hint" id="hint" open><summary>How to build</summary>Pick a part, then tap a cell on the blueprint. The ship is built in 3D as you go; drag it to spin. Parts must link to the cockpit, and anything buried behind other parts can't be shot until its cover is gone.</details>
-      <div class="view" id="bview"><span class="tag3">Drag to spin · nose points right on the plan</span><div class="paintbox"><button id="paintBtn" class="pbtn" aria-expanded="false" aria-controls="paint">Paint</button><div class="paint" id="paint" role="radiogroup" aria-label="Ship paint" hidden></div></div></div>
+      <div class="view" id="bview"><span class="tag3">Drag to spin · nose points right on the plan</span><div class="paintbox"><div class="vbtns"><button id="viewBtn" class="pbtn" aria-pressed="false">Expand</button><button id="paintBtn" class="pbtn" aria-expanded="false" aria-controls="paint">Paint</button></div><div class="paint" id="paint" role="radiogroup" aria-label="Ship paint" hidden></div></div></div>
       <div class="bench">
         <div id="bgrid" class="plan"></div>
         <div><div id="specs" class="specs"></div><ul id="warn" class="warn"></ul></div>
@@ -261,11 +283,12 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
       <div class="hud3"><div><h3>Your ship</h3><div id="pbars" class="bars"></div></div><div class="e"><h3 id="ename">Enemy</h3><div id="ebars" class="bars"></div></div></div>
       <div class="floats" id="floats"></div>
     </div>
-    <div class="tacs">
+    <div class="tacs" id="tacs">
       <div><h4>Your ship</h4><div id="ptac" class="plan tac"></div></div>
       <div><h4>Enemy: tap a part to aim</h4><div id="etac" class="plan tac"></div></div>
     </div>
-    <div class="console">
+    <div class="console" id="console">
+      <div class="brow"><button id="plansBtn" class="pbtn" aria-pressed="false">Plans</button><button id="snd2" class="pbtn" aria-pressed="false"></button></div>
       <div id="tinfo" class="tinfo"></div>
       <div class="acts">
         <button id="aFire" class="btn go">Fire<small id="fireSub"></small></button>
@@ -747,7 +770,7 @@ function makeDockView(){
   V.hover=h=>{if(!h||!V.ship){marker.visible=false;return}marker.visible=true;marker.material.color.set(h.t==='X'?0xff5a36:0xffd23f);marker.position.set(h.c-OC,.1,h.r-OR)};
   V.update=(t,dt)=>{ctl.update();if(V.ship)V.ship.update(t,dt,null);marker.material.opacity=.6+.4*Math.sin(t*6);
     if(V.pop){const u=Math.min(1,(performance.now()-V.pop.t0)/380),e=1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2);V.pop.g.scale.setScalar(Math.max(.01,e));if(u>=1){V.pop.g.scale.setScalar(1);V.pop=null}}};
-  V.resize=(w,h)=>{cam.aspect=w/h;cam.updateProjectionMatrix();if(!V.fitted){cam.position.setLength(w/h<1.4?11.5:9.2);V.fitted=true}};
+  V.resize=(w,h)=>{const a=w/h;cam.aspect=a;cam.updateProjectionMatrix();/* re-fit when the view changes shape (e.g. Expand): keep the whole ship inside the width on tall screens */const tf=Math.tan(cam.fov*Math.PI/360),need=Math.max(a<1.4?11.5:9.2,3.6/(tf*a));ctl.maxDistance=Math.max(20,need*1.4);if(!V.fitted||Math.abs(a-(V.fitA||a))>.15){cam.position.setLength(need);V.fitted=true;V.fitA=a}};
   return V;
 }
 function themeOf(seed){if(seed==null)return null;const R=mrng(seed),h=R(),C=(hh,s,l)=>new THREE.Color().setHSL(((hh%1)+1)%1,s,l),css=c=>`${c.r*255|0},${c.g*255|0},${c.b*255|0}`;
@@ -784,11 +807,12 @@ function makeBattleView(){
     {const L=Math.max(P.size.x,E.size.x,1),sc=Math.min(1,(a>=1?8.4:6.4)/L);P.outer.scale.setScalar(sc);E.outer.scale.setScalar(sc)}
     const d=E.outer.position.clone().sub(P.outer.position);const yaw=-Math.atan2(d.z,d.x);P.outer.rotation.y=yaw;E.outer.rotation.y=yaw+Math.PI;P.base=P.outer.position.clone();E.base=E.outer.position.clone();
     const tf=Math.tan(cam.fov*Math.PI/360);
-    if(a>=1){const dist=Math.max(12,10.6/(tf*a)+3);V.camBase.set(0,dist*.62,dist*.82);V.look.set(0,-.2,0)}else{const dist=Math.max(14,9.2/tf);V.camBase.set(0,dist*.72,dist*.7);V.look.set(0,-.6,.4)}
+    if(a>=1){const dist=Math.max(12,10.6/(tf*a)+3);V.camBase.set(0,dist*.62,dist*.82);V.look.set(0,-.2,0)}else{const dist=Math.max(14,9.2/tf,4.4/(tf*a));V.camBase.set(0,dist*.72,dist*.7);V.look.set(0,-.6,.4)}
     for(const s of[P,E])for(const tu of s.turrets)tu.target=(s===P?E:P).outer.position.clone()}
   V.setup=()=>{for(const k of['p','e'])if(V.ships[k]){scene.remove(V.ships[k].outer);V.ships[k].dispose()}for(const c of V.chunks)scene.remove(c.m);V.chunks=[];V.proj.forEach(p=>p.obj&&scene.remove(p.obj));V.proj=[];add.clear();smoke.clear();
     V.ships.p=makeShip3D(B.p,'p',{battle:true});V.ships.e=makeShip3D(B.e,'e',{battle:true});scene.add(V.ships.p.outer);scene.add(V.ships.e.outer);layout()};
-  V.resize=(w,h)=>{cam.aspect=w/h;cam.updateProjectionMatrix();V.aspect=w/h;layout()};
+  V.resize=(w,h)=>{cam.aspect=w/h;if(V.shift)cam.setViewOffset(w,h,0,V.shift,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();V.aspect=w/h;layout()};
+  V.setShift=px=>{px=Math.round(px)||0;if(px===V.shift)return;V.shift=px;if(V.w)V.resize(V.w,V.h)};
   V.update=(t,dt)=>{const tk=RM?0:t;
     for(const k of['p','e']){const s=V.ships[k];if(!s||!s.base)continue;const st=B&&(k==='p'?B.p:B.e);if(!st)continue;
       const off=V3(0,Math.sin(tk*.9+s.phase)*.18,0);
@@ -980,7 +1004,7 @@ function launch(){
   if(f.traits&&f.traits.length)log(`Enemy traits: ${f.traits.map(t=>TRAITS[t].n+' ('+TRAITS[t].d+')').join(', ')}.`,'e');
   if(B.p.cloak)log(`Phase cloak charged: the first ${B.p.cloak>1?B.p.cloak+' hits':'hit'} will pass through.`,'p');renderBattle();window.scrollTo(0,0);
 }
-$('launch').onclick=launch;
+$('launch').onclick=()=>{window.closeBigView&&closeBigView();launch();requestAnimationFrame(battleShift)};
 function bars(s,a,boost){
   const row=(k,v,max,col,txt)=>`<div class="bar"><span>${k}</span><div><i style="width:${max?100*v/max:0}%;background:${col}"></i></div><b>${txt}</b></div>`;
   return row('Hull',a.hp,a.max,'var(--ok)',`${a.hp}/${a.max}`)+row('Shield',s.sh,a.shMax,'var(--sh)',`${s.sh}/${a.shMax}`)+`<div class="bar"><span>Evasion</span><div><i style="width:${(a.ev+boost)/0.7}%;background:var(--sel)"></i></div><b>${a.ev+boost}% ev${boost?' (burn)':''}</b></div>`;
@@ -1148,7 +1172,21 @@ function endEndless(win,fled){
       pickModal('Pilot perk',`Ten more waves survived. Pick a permanent perk for this run (perks stack):`,'var(--ok)',ks.map(k=>({k,h:PERKS[k].n,d:PERKS[k].d})),o2=>{S.perks.push(o2.k);save();finishWin()})}
     else finishWin()});
 }
-{const sb=$('snd'),paint=()=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.setAttribute('aria-pressed',SFX.muted)};paint();sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()}}
+{const btns=[$('snd'),$('snd2')],paint=()=>btns.forEach(b=>{b.textContent=SFX.muted?'Sound off':'Sound on';b.setAttribute('aria-pressed',SFX.muted)});paint();btns.forEach(b=>b.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()})}
+/* full-screen battle on phones: keep the ships centred in the open space between the top HUD and the bottom controls */
+const MOB=matchMedia('(max-width: 699px)');
+function battleShift(){if(!BV||!BV.setShift)return;if(!MOB.matches||$('battle').hidden){BV.setShift(0);return}
+  const ar=$('arena').getBoundingClientRect(),top=document.querySelector('.hud3').getBoundingClientRect().bottom-ar.top,ctl=document.body.classList.contains('plans')?$('tacs'):$('console'),bot=ar.bottom-ctl.getBoundingClientRect().top;
+  BV.setShift((bot-top*.6)/2)}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>battleShift());['console','tacs','arena'].forEach(id=>ro.observe($(id)))}
+MOB.addEventListener?MOB.addEventListener('change',battleShift):MOB.addListener(battleShift);
+$('plansBtn').onclick=()=>{const on=document.body.classList.toggle('plans');$('plansBtn').setAttribute('aria-pressed',on);SFX.click();battleShift()};
+$('log').addEventListener('click',()=>{if(MOB.matches)$('log').classList.toggle('open')});
+/* dry dock: Expand turns the ship view full screen */
+{const v=$('bview'),b=$('viewBtn'),set=on=>{v.classList.toggle('big',on);document.body.classList.toggle('viewbig',on);b.textContent=on?'Close':'Expand';b.setAttribute('aria-pressed',on)};
+  b.onclick=()=>{set(!v.classList.contains('big'));SFX.click()};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&v.classList.contains('big'))set(false)});
+  window.closeBigView=()=>set(false)}
 function showBuild(){SFX.hum(false);B=null;busy=false;document.body.classList.remove('inbattle');$('battle').hidden=true;$('build').hidden=false;renderBuild()}
 /* ---- ship paint: a per-device cosmetic preference, kept apart from the save so it survives new games ---- */
 const PAINTS=[

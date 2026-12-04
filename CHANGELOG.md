@@ -14,6 +14,14 @@ and the game uses [Semantic Versioning](https://semver.org/):
 - **Ship paint:** tap **Paint** in the corner of the dry dock's 3D view to pick one of eight colour schemes
   (Standard, Arctic, Cobalt, Jade, Violet, Stealth, Gold, Sand). It repaints your ship live, carries into battle,
   and is remembered on the device, even after starting a new game. Enemy ships keep their own colours.
+- **Expand** button next to Paint in the dry dock: shows your ship full screen to admire or paint it. Tap Close to go back.
+
+### Changed
+- **Full-screen battles on phones:** the 3D scene fills the whole screen, with health bars over the top and the
+  Fire / Evade / Repair / Retreat buttons in one row over the bottom. The camera keeps both ships in the open space
+  between them. The aim plans are behind a **Plans** button (tapping the enemy ship still aims), the battle log shows
+  the latest line and expands when tapped, and a Sound button is available mid-battle.
+- On phones the dry dock's 3D view now runs edge to edge.
 
 ### Fixed
 - Phone parts strip: long card descriptions (such as Upgrade and Scrap in endless mode) wrap inside
