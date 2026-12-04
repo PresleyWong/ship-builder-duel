@@ -10,6 +10,10 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Fixed
+- Phone parts strip: long card descriptions (such as Upgrade and Scrap in endless mode) wrap inside
+  the card instead of running past its edge.
+
 ## [1.1.0] - 2026-12-04
 
 ### Changed
