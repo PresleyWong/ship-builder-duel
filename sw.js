@@ -1,8 +1,10 @@
 /* Ship Builder Duel service worker: precaches the whole game so it plays offline.
-   Bump VERSION whenever you change any file, so players get the update. */
-const VERSION = 'sbd-v5';
+   The cache name comes from version.js: bump SBD_VERSION there whenever any file changes,
+   so players get the update. */
+importScripts('./version.js');
+const VERSION = 'sbd-' + self.SBD_VERSION;
 const PRECACHE = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './version.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './vendor/three/three.min.js', './vendor/three/CopyShader.js', './vendor/three/LuminosityHighPassShader.js',
   './vendor/three/GammaCorrectionShader.js', './vendor/three/EffectComposer.js', './vendor/three/RenderPass.js',
@@ -10,8 +12,10 @@ const PRECACHE = [
   './vendor/three/RoomEnvironment.js'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(PRECACHE)));
 });
+// A new version waits until the player taps "Reload" in the update banner.
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });

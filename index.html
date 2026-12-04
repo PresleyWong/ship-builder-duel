@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<script src="./version.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -167,6 +168,8 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .modal p{color:var(--mute)}
 .foot{margin-top:22px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .link{background:none;border:none;color:var(--mute);text-decoration:underline;padding:0;font-size:13px}
+.modal p.about{text-align:left;white-space:pre-line;font-size:14px}
+.upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px)}
 @media(prefers-reduced-motion:reduce){.float,.shake{animation-duration:.01s}}
 </style>
 </head>
@@ -225,9 +228,10 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
     </div>
   </section>
 
-  <div class="foot"><span>Original game. Aim by tapping the enemy ship or its plan; only exposed parts can be targeted.</span><span><button id="install" class="install" hidden>Install app</button> <button id="newgame" class="link">Start a new campaign</button></span></div>
+  <div class="foot"><span>Original game. Aim by tapping the enemy ship or its plan; only exposed parts can be targeted.</span><span><button id="install" class="install" hidden>Install app</button> <button id="newgame" class="link">Start a new campaign</button> · <button id="about" class="link">About</button> · <span id="ver"></span></span></div>
 </div>
 <div id="modal" class="modal" hidden><div class="panel"><h2 id="mt"></h2><p id="mp"></p><div id="mopts" class="mopts" hidden></div><button id="mb" class="btn go">Back to dry dock</button></div></div>
+<div id="upd" class="upd" role="status" hidden><span>A new version is ready.</span><button id="updgo" class="btn">Reload</button><button id="updno" class="link">Later</button></div>
 
 <script src="./vendor/three/three.min.js"></script>
 <script src="./vendor/three/CopyShader.js"></script>
@@ -353,10 +357,17 @@ const SFX=(()=>{
   return S;
 })();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const newCampaign=()=>({mode:'campaign',credits:80,level:0,grid:parse(STARTER),mk:{},inv:{},exp:{},perks:[],free:{},dmg:{}});
-function newEndless(grid,credits,raw){const m=raw?null:meta();const S2={mode:'endless',credits:credits==null?150+(m?60*m.lv.seed:0):credits,level:0,wave:1,score:0,seed:1+Math.floor(Math.random()*1e6),grid:grid||parse(STARTER),dmg:{},free:{},mk:{},inv:{},exp:{},perks:[],market:null};
+/* Save format version. Bump it when the shape of the saved state changes, and add a step to migrate(). */
+const SAVE_V=1;
+function migrate(src){if(!src||typeof src!=='object')return null;let v=+src.v||0;
+  if(v>SAVE_V)return null; /* saved by a newer build: ignore rather than misread it */
+  /* v0 -> v1: no field changes; v0 saves just lack the version tag (norm() still upgrades the old 7x5 grid) */
+  if(v<1)v=1;
+  return Object.assign({},src,{v})}
+const newCampaign=()=>({v:SAVE_V,mode:'campaign',credits:80,level:0,grid:parse(STARTER),mk:{},inv:{},exp:{},perks:[],free:{},dmg:{}});
+function newEndless(grid,credits,raw){const m=raw?null:meta();const S2={v:SAVE_V,mode:'endless',credits:credits==null?150+(m?60*m.lv.seed:0):credits,level:0,wave:1,score:0,seed:1+Math.floor(Math.random()*1e6),grid:grid||parse(STARTER),dmg:{},free:{},mk:{},inv:{},exp:{},perks:[],market:null};
   if(m&&m.lv.proto){const t=Math.random()<.5?'P':'Q';S2.inv[t]=1}return S2}
-function norm(src){if(!src||!Array.isArray(src.grid))return null;let g=src.grid,sh=0;
+function norm(src){src=migrate(src);if(!src||!Array.isArray(src.grid))return null;let g=src.grid,sh=0;
   if(g.length===5&&Array.isArray(g[0])&&g[0].length===7){g=[Array(COLS).fill(null),...g.map(r=>[null,...r,null]),Array(COLS).fill(null)];sh=1}
   if(g.length!==ROWS||g.some(r=>!Array.isArray(r)||r.length!==COLS))return null;g=g.map(r=>r.map(t=>T[t]?t:null));
   const mv=o=>{const n={};for(const k in o||{}){const[r,c]=k.split(',').map(Number);n[(r+sh)+','+(c+sh)]=+o[k]||0}return n};
@@ -887,7 +898,13 @@ $('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){
 $('undo').onclick=()=>{if(hist.length){SFX.scrap();S=hist.pop();save();renderBuild()}};
 $('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){if(T[t].spec)S.inv[t]=(S.inv[t]||0)+1;else S.credits+=T[t].cost;row[i]=null;const k=r+','+i;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
 function runDust(){const dust=Math.max(0,S.wave-1)+Math.floor(S.score/1500);if(dust){const m=meta();m.dust+=dust;lsSet('sbdMeta',m)}return dust}
-$('newgame').onclick=()=>{if(B&&!B.over)return;hist=[];if(S.mode==='endless'){runDust();setBest(S.wave-1,S.score);S=newEndless()}else S=newCampaign();tool='L';save();showBuild()};
+function newGame(){hist=[];if(S.mode==='endless'){runDust();setBest(S.wave-1,S.score);S=newEndless()}else S=newCampaign();tool='L';save();showBuild()}
+$('newgame').onclick=()=>{if(B&&!B.over)return;SFX.click();const EN=S.mode==='endless';
+  pickModal(EN?'Abandon this run?':'Start over?',EN?`You are on wave ${S.wave} with ${S.score} pts. Ending the run banks your stardust, then a new run starts with the starter ship.`:`This wipes your current campaign: your ship, credits and contact ${S.level+1}/5 progress. It cannot be undone.`,'var(--foe)',
+    [{k:'no',h:'Keep playing',d:'Go back to the dry dock'},{k:'yes',h:EN?'End run':'Start over',d:EN?'Bank stardust, new run':'Erase this campaign'}],
+    o=>{$('modal').hidden=true;if(o.k==='yes')newGame()})};
+$('ver').textContent='v'+(self.SBD_VERSION||'?');
+$('about').onclick=()=>{SFX.click();modal('Ship Builder Duel',`Version ${self.SBD_VERSION||'?'}\n\nAn original game. Build a ship on the blueprint grid, then duel AI ships in turn-based battles.\n\nCredits\n· 3D engine: three.js r147 (MIT License)\n· Fonts: Barlow and Saira Condensed (SIL Open Font License), via Google Fonts\n· Sound: synthesized live with the Web Audio API\n\nGame code released under the MIT License. See LICENSE and CHANGELOG.md in the repository.`,'var(--sel)');$('mp').classList.add('about');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Close';$('mb').focus()};
 function switchMode(){if(B)return;lsSet(S.mode==='endless'?'sbdRun':'sbdCamp',S);const o=norm(lsGet(S.mode==='endless'?'sbdCamp':'sbdRun'));
   S=o&&o.mode!==S.mode?o:(S.mode==='endless'?newCampaign():newEndless());hist=[];tool='L';save();SFX.select();showBuild();window.scrollTo(0,0)}
 $('modeBox').addEventListener('click',e=>{if(e.target.closest('#modeSw'))return switchMode();const b=e.target.closest('[data-meta]');if(!b)return;
@@ -1054,7 +1071,7 @@ async function end(win,fled){
   save();modal(t,p,win?'var(--sel)':'var(--foe)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent=btn;$('mb').focus();
 }
 $('mb').onclick=()=>{SFX.click();$('modal').hidden=true;showBuild()};
-function modal(t,p,col){$('mt').textContent=t;$('mt').style.color=col;$('mp').textContent=p;$('modal').hidden=false}
+function modal(t,p,col){$('mp').classList.remove('about');$('mt').textContent=t;$('mt').style.color=col;$('mp').textContent=p;$('modal').hidden=false}
 function pickModal(title,text,col,opts,onPick){modal(title,text,col);$('mb').hidden=true;$('mopts').hidden=false;
   $('mopts').innerHTML=opts.map((o,i)=>`<button class="btn" data-i="${i}">${o.h}<small>${o.d}</small></button>`).join('');
   $('mopts').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mopts').onclick=null;$('mopts').hidden=true;$('mb').hidden=false;SFX.place();onPick(opts[+b.dataset.i])};
@@ -1085,7 +1102,6 @@ function endEndless(win,fled){
 {const sb=$('snd'),paint=()=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.setAttribute('aria-pressed',SFX.muted)};paint();sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()}}
 function showBuild(){SFX.hum(false);B=null;busy=false;$('battle').hidden=true;$('build').hidden=false;renderBuild()}
 
-window.claude?.hot?.snapshot?.(()=>clone(S));
 const start=d=>{
   let src=d&&d.grid?d:null;
   if(!src){try{src=JSON.parse(localStorage.getItem('sbd1')||'null')}catch(e){}}
@@ -1095,11 +1111,22 @@ const start=d=>{
   if(!G3.ok){$('bview').innerHTML='<div class="msg">The 3D view could not start on this device (WebGL is off or the 3D library did not load). The game still plays from the blueprint.</div>';$('arena').style.aspectRatio='auto';$('arena').style.minHeight='120px'}
   showBuild();requestAnimationFrame(loop);
 };
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start({});
 }
 </script>
 <script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+  const upd=document.getElementById('upd'),hadCtrl=!!navigator.serviceWorker.controller;let waiting=null,reloading=false;
+  const offer=w=>{waiting=w;upd.hidden=false};
+  document.getElementById('updgo').onclick=()=>{if(waiting)waiting.postMessage('skipWaiting');else location.reload()};
+  document.getElementById('updno').onclick=()=>{upd.hidden=true};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!hadCtrl)return;reloading=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+    setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
+  }).catch(()=>{}))}
 let deferredPrompt=null;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;ib.hidden=false});
 ib.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;ib.hidden=true});

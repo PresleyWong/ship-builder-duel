@@ -1,0 +1,14 @@
+# Editor and merge leftovers
+*.orig
+*.rej
+*.bak
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local tooling
+.claude/settings.local.json
+node_modules/
