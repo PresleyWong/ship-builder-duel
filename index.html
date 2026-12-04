@@ -170,6 +170,16 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .link{background:none;border:none;color:var(--mute);text-decoration:underline;padding:0;font-size:13px}
 .modal p.about{text-align:left;white-space:pre-line;font-size:14px}
 .upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px)}
+.paintbox{position:absolute;top:8px;right:8px;left:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.paintbox>*{pointer-events:auto}
+.pbtn{display:flex;align-items:center;gap:6px;background:rgba(3,12,28,.7);border:1px solid var(--line2);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;font-weight:600;min-height:32px}
+.pbtn::before{content:'';width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--h,#8f9bab) 0 58%,var(--a,#ffc928) 58% 100%);border:1px solid rgba(255,255,255,.5)}
+.pbtn[aria-expanded=true]{border-color:var(--sel)}
+.paint{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;overflow-x:auto;padding:6px 8px;background:rgba(3,12,28,.82);border:1px solid var(--line2);border-radius:12px;font-size:14px;color:var(--mute)}
+.paint .sw{flex:none;width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--line2);background:linear-gradient(135deg,var(--h) 0 58%,var(--a) 58% 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.paint .sw:hover{border-color:var(--ink)}
+.paint .sw[aria-checked=true]{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel),inset 0 0 0 2px rgba(0,0,0,.25)}
+.paint b{color:var(--ink);font-weight:600}
 .hint summary{cursor:pointer;color:var(--ink);font-weight:600;width:max-content}
 .hint[open] summary{margin-bottom:4px}
 /* ---- phones and small tablets: keep the blueprint, parts and actions on one screen ---- */
@@ -223,7 +233,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
     <div class="panel">
       <h2>Dry dock</h2>
       <details class="hint" id="hint" open><summary>How to build</summary>Pick a part, then tap a cell on the blueprint. The ship is built in 3D as you go; drag it to spin. Parts must link to the cockpit, and anything buried behind other parts can't be shot until its cover is gone.</details>
-      <div class="view" id="bview"><span class="tag3">Drag to spin · nose points right on the plan</span></div>
+      <div class="view" id="bview"><span class="tag3">Drag to spin · nose points right on the plan</span><div class="paintbox"><button id="paintBtn" class="pbtn" aria-expanded="false" aria-controls="paint">Paint</button><div class="paint" id="paint" role="radiogroup" aria-label="Ship paint" hidden></div></div></div>
       <div class="bench">
         <div id="bgrid" class="plan"></div>
         <div><div id="specs" class="specs"></div><ul id="warn" class="warn"></ul></div>
@@ -528,7 +538,7 @@ function init3D(){
     for(let i=0;i<4;i++){const x=R()*w,y=R()*h*.6;g.save();g.beginPath();g.rect(x,y,40,9);g.clip();g.fillStyle=stripe;g.fillRect(x,y,40,9);g.strokeStyle='#111';g.lineWidth=3;g.beginPath();for(let k=-10;k<50;k+=8){g.moveTo(x+k,y+9);g.lineTo(x+k+9,y)}g.stroke();g.restore()}
     g.fillStyle=stripe;g.fillRect(0,h*.732,w,h*.034);g.fillStyle='rgba(20,20,20,.8)';g.fillRect(0,h*.772,w,h*.008)});
     t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t};
-  TEX.panelP=panel('#ffc928');TEX.panelE=panel('#ff5a36');
+  TEX.panelP=panel('#ffc928');TEX.panelE=panel('#ff5a36');TEX.mkPanel=panel;
   TEX.glow=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.65)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)},false);
   TEX.flame=ctex(32,256,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.55,'rgba(255,255,255,.35)');r.addColorStop(.9,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=r;g.fillRect(0,0,w,h)},false);
   TEX.scorch=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.35,'rgba(15,8,4,.95)');r.addColorStop(.5,'rgba(255,110,30,.9)');r.addColorStop(.62,'rgba(40,20,10,.8)');r.addColorStop(1,'rgba(20,10,5,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
@@ -1140,6 +1150,25 @@ function endEndless(win,fled){
 }
 {const sb=$('snd'),paint=()=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.setAttribute('aria-pressed',SFX.muted)};paint();sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()}}
 function showBuild(){SFX.hum(false);B=null;busy=false;document.body.classList.remove('inbattle');$('battle').hidden=true;$('build').hidden=false;renderBuild()}
+/* ---- ship paint: a per-device cosmetic preference, kept apart from the save so it survives new games ---- */
+const PAINTS=[
+  {n:'Standard',hull:0x8f9bab,mid:0x55606f,armor:0x6c7787,acc:0xffc928},
+  {n:'Arctic',hull:0xdfe6ee,mid:0x8796a8,armor:0xb8c3d0,acc:0x3fb8ff},
+  {n:'Cobalt',hull:0x3f67a8,mid:0x24385e,armor:0x34558c,acc:0x7fe0ff},
+  {n:'Jade',hull:0x3f8a6e,mid:0x24503f,armor:0x336f58,acc:0xb6f27a},
+  {n:'Violet',hull:0x7255a8,mid:0x3e2d63,armor:0x5e468e,acc:0xff8fd8},
+  {n:'Stealth',hull:0x3a3f47,mid:0x1f2227,armor:0x2c3037,acc:0x5df2b0},
+  {n:'Gold',hull:0xc09a45,mid:0x6b5221,armor:0x9c7a35,acc:0xfff1c2},
+  {n:'Sand',hull:0xc8b48a,mid:0x7a6a4c,armor:0xa8966f,acc:0x2fd0c0}];
+const hex6=n=>'#'+n.toString(16).padStart(6,'0');
+let paintIx=Math.max(0,Math.min(PAINTS.length-1,+(lsGet('sbdPaint')||0)|0));
+function applyPaint(){const p=PAINTS[paintIx],M=MAT.p;if(!M||!M.hull)return;
+  M.hull.color.set(p.hull);M.hull2.color.set(p.hull);M.mid.color.set(p.mid);M.armor.color.set(p.armor);M.accent.color.set(p.acc);M.accent.emissive.set(p.acc);
+  if(TEX.mkPanel){const old=TEX.panelP;TEX.panelP=TEX.mkPanel(hex6(p.acc));for(const m of[M.hull,M.hull2]){m.map=m.bumpMap=TEX.panelP;m.needsUpdate=true}if(old&&old!==TEX.panelP)old.dispose()}}
+function renderPaint(){const p0=PAINTS[paintIx];$('paintBtn').style.setProperty('--h',hex6(p0.hull));$('paintBtn').style.setProperty('--a',hex6(p0.acc));$('paintBtn').textContent='Paint: '+p0.n;$('paint').innerHTML=PAINTS.map((p,i)=>`<button class="sw" role="radio" aria-checked="${i===paintIx}" aria-label="${p.n}" title="${p.n}" data-paint="${i}" style="--h:${hex6(p.hull)};--a:${hex6(p.acc)}"></button>`).join('')}
+$('paint').addEventListener('click',e=>{const b=e.target.closest('[data-paint]');if(!b)return;paintIx=+b.dataset.paint;lsSet('sbdPaint',paintIx);applyPaint();renderPaint();SFX.select()});
+$('paintBtn').onclick=()=>{const open=$('paint').hidden;$('paint').hidden=!open;$('paintBtn').setAttribute('aria-expanded',open);SFX.click()};
+renderPaint();
 /* On narrow screens the parts rack sits right under the blueprint, so picking a part and placing it needs no scrolling. */
 {const mq=matchMedia('(max-width: 899px)'),rack=$('rack'),home=rack.parentNode,homeNext=rack.nextElementSibling,bench=document.querySelector('#build .bench');
   const placeRack=()=>{if(mq.matches)bench.after(rack);else home.insertBefore(rack,homeNext)};
@@ -1151,7 +1180,7 @@ const start=d=>{
   if(!src){try{src=JSON.parse(localStorage.getItem('sbd1')||'null')}catch(e){}}
   const ns=norm(src);if(ns)S=ns;
   let ok3=false;try{ok3=init3D()}catch(e){console.error(e);ok3=false;G3.ok=false}
-  if(ok3){try{DV=makeDockView();BV=makeBattleView()}catch(e){console.error(e);G3.ok=false;DV=BV=null}}
+  if(ok3){try{applyPaint();DV=makeDockView();BV=makeBattleView()}catch(e){console.error(e);G3.ok=false;DV=BV=null}}
   if(!G3.ok){$('bview').innerHTML='<div class="msg">The 3D view could not start on this device (WebGL is off or the 3D library did not load). The game still plays from the blueprint.</div>';$('arena').style.aspectRatio='auto';$('arena').style.minHeight='120px'}
   showBuild();requestAnimationFrame(loop);
 };

@@ -10,6 +10,11 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Added
+- **Ship paint:** tap **Paint** in the corner of the dry dock's 3D view to pick one of eight colour schemes
+  (Standard, Arctic, Cobalt, Jade, Violet, Stealth, Gold, Sand). It repaints your ship live, carries into battle,
+  and is remembered on the device, even after starting a new game. Enemy ships keep their own colours.
+
 ### Fixed
 - Phone parts strip: long card descriptions (such as Upgrade and Scrap in endless mode) wrap inside
   the card instead of running past its edge.

@@ -43,6 +43,8 @@ Progress lives in the browser's `localStorage`:
 | `sbdBest`            | Best endless wave and score                                           |
 | `sbdMeta`            | Stardust balance and Stardust lab upgrades (kept across endless runs) |
 | `sbdMute`            | Sound on or off                                                       |
+| `sbdPaint`           | Chosen ship paint scheme (index into `PAINTS` in `index.html`)        |
+| `sbdSeenHint`        | Set once the player closes the "How to build" tips on a phone         |
 
 Saved games carry a format version (`v`). `SAVE_V` and `migrate()` in `index.html` handle upgrading older saves.
 
