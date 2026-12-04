@@ -169,7 +169,45 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .foot{margin-top:22px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .link{background:none;border:none;color:var(--mute);text-decoration:underline;padding:0;font-size:13px}
 .modal p.about{text-align:left;white-space:pre-line;font-size:14px}
-.upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px)}
+.upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px)}
+.hint summary{cursor:pointer;color:var(--ink);font-weight:600;width:max-content}
+.hint[open] summary{margin-bottom:4px}
+/* ---- phones and small tablets: keep the blueprint, parts and actions on one screen ---- */
+@media(max-width:899px){
+  .top{margin-bottom:12px;gap:6px 12px;align-items:center}
+  .top h1{font-size:26px}
+  .hud{gap:6px}
+  .chip{font-size:15px;padding:3px 9px}.chip b{font-size:18px}
+  body.inbattle .top h1{display:none}
+  /* dry dock: the rack moves under the blueprint (see placeRack) and the buttons dock to the screen bottom */
+  #build>.panel:first-child{display:flex;flex-direction:column}
+  #build>.panel:first-child>h2{display:none}.hint{order:2}.view{order:3}.bench{order:4}#rack{order:5}#expand{order:7}
+  .view{aspect-ratio:auto;height:clamp(150px,28svh,300px)}
+  .rack{margin-top:12px}.rack h2{display:none}
+  .parts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,max-content);grid-template-columns:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:6px;margin-inline:-4px;padding-inline:4px}
+  .part{scroll-snap-align:start;grid-template-columns:34px 1fr;gap:0 7px;min-height:50px;padding:4px 8px}
+  .part img,.part svg{width:34px;height:34px}
+  .part b{font-size:14px;white-space:nowrap}.part small{font-size:12px;white-space:nowrap}
+  .detail{margin-top:6px;min-height:0;font-size:14px}
+  #build .btns{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:6px;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line2);backdrop-filter:blur(6px);flex-wrap:nowrap}
+  #build .btns .btn{padding:0 12px;min-height:46px;white-space:nowrap}
+  #build .btns .btn.go{flex:1 1 auto}
+  body:not(.inbattle) .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:619px){
+  /* single column: blueprint, then parts strip, then stats */
+  .bench{display:contents}
+  #bgrid{order:4;margin-top:12px}.bench>div:last-child{order:6;margin-top:12px}
+}
+@media(max-width:699px){
+  /* battle: shrink the 3D scene so the aim plans and action buttons fit below it */
+  .arena{aspect-ratio:auto;height:clamp(190px,calc(100vh - 390px),60vh);height:clamp(190px,calc(100svh - 390px),60svh);max-height:none}
+  .hud3{padding:8px 10px}
+  .tacs{margin-top:8px;gap:8px}
+  .console{margin-top:8px}
+  .tinfo{font-size:14px;line-height:1.35}
+  .acts .btn{min-height:46px}
+}
 @media(prefers-reduced-motion:reduce){.float,.shake{animation-duration:.01s}}
 </style>
 </head>
@@ -183,7 +221,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
   <section id="build" class="dock">
     <div class="panel">
       <h2>Dry dock</h2>
-      <p class="hint">Pick a part, then tap a cell on the blueprint. The ship is built in 3D as you go; drag it to spin. Parts must link to the cockpit, and anything buried behind other parts can't be shot until its cover is gone.</p>
+      <details class="hint" id="hint" open><summary>How to build</summary>Pick a part, then tap a cell on the blueprint. The ship is built in 3D as you go; drag it to spin. Parts must link to the cockpit, and anything buried behind other parts can't be shot until its cover is gone.</details>
       <div class="view" id="bview"><span class="tag3">Drag to spin · nose points right on the plan</span></div>
       <div class="bench">
         <div id="bgrid" class="plan"></div>
@@ -192,9 +230,9 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
       <div id="expand" class="expand" hidden></div>
     </div>
     <div class="panel">
-      <h2>Parts rack</h2>
+      <div id="rack" class="rack"><h2>Parts rack</h2>
       <div id="parts" class="parts"></div>
-      <p id="detail" class="detail"></p>
+      <p id="detail" class="detail"></p></div>
       <div id="market" class="market" hidden></div>
       <div class="foe"><div class="pic" id="foePic"></div><div id="foeTxt"></div></div>
       <div class="mode" id="modeBox"></div>
@@ -924,7 +962,7 @@ function launch(){
   B={p:playerShip(),e:foeShip(f),foe:f,turn:1,aim:null,log:[],over:false};
   for(const s of[B.p,B.e]){const a=analyze(s);s.sh=a.shMax;s.shCap=a.shMax;s.cloak=a.cloak}
   if(BV)BV.theme(EN?f.theme:null);$('aFlee').querySelector('small').textContent=EN?'ends the run':'forfeit fight';
-  $('build').hidden=true;$('battle').hidden=false;$('ename').textContent=f.n;$('log').innerHTML='';
+  $('build').hidden=true;$('battle').hidden=false;document.body.classList.add('inbattle');$('ename').textContent=f.n;$('log').innerHTML='';
   if(BV){BV.setup();BV.w=0}SFX.launch();SFX.hum(true);
   if(EN)log(`Wave ${f.wave}: jumped into the ${f.sys} system.`);
   log(`${f.boss?'Boss contact':'Contact'}: ${f.n}. You have the first shot.`);
@@ -1100,7 +1138,12 @@ function endEndless(win,fled){
     else finishWin()});
 }
 {const sb=$('snd'),paint=()=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.setAttribute('aria-pressed',SFX.muted)};paint();sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()}}
-function showBuild(){SFX.hum(false);B=null;busy=false;$('battle').hidden=true;$('build').hidden=false;renderBuild()}
+function showBuild(){SFX.hum(false);B=null;busy=false;document.body.classList.remove('inbattle');$('battle').hidden=true;$('build').hidden=false;renderBuild()}
+/* On narrow screens the parts rack sits right under the blueprint, so picking a part and placing it needs no scrolling. */
+{const mq=matchMedia('(max-width: 899px)'),rack=$('rack'),home=rack.parentNode,homeNext=rack.nextElementSibling,bench=document.querySelector('#build .bench');
+  const placeRack=()=>{if(mq.matches)bench.after(rack);else home.insertBefore(rack,homeNext)};
+  placeRack();mq.addEventListener?mq.addEventListener('change',placeRack):mq.addListener(placeRack);
+  if(mq.matches)$('hint').open=!lsGet('sbdSeenHint');$('hint').addEventListener('toggle',()=>{if(!$('hint').open)lsSet('sbdSeenHint',1)})}
 
 const start=d=>{
   let src=d&&d.grid?d:null;

@@ -10,7 +10,16 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Changed
+- **Phone layout:** the dry dock no longer needs scrolling to build.
+  - The parts rack sits directly under the blueprint as a swipeable strip, so you can pick a part and place it on one screen.
+  - Undo, Strip hull, Repair and Launch stay docked at the bottom of the screen.
+  - The 3D preview is shorter, and the build tips fold into a "How to build" toggle that stays closed once you close it.
+- **Phone battles:** the 3D scene shrinks to fit the screen, so the aim plans and the Fire / Evade / Repair / Retreat
+  buttons are visible without scrolling, even on small phones. The title is hidden during battle to save space.
+- The "new version is ready" banner now appears at the top of the screen so it never covers buttons.
 - Split the docs: `README.md` is now for players (how to play, installing, updates, saves),
   and the new `DEVELOPMENT.md` covers running locally, deploying and releasing.
 
@@ -59,7 +68,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/PresleyWong/ship-builder-duel/releases/tag/v1.0.0
 [0.2.0]: https://github.com/PresleyWong/ship-builder-duel/commit/4c4f865
 [0.1.0]: https://github.com/PresleyWong/ship-builder-duel/commit/8bbb698
