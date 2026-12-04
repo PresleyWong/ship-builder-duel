@@ -10,6 +10,10 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Changed
+- Split the docs: `README.md` is now for players (how to play, installing, updates, saves),
+  and the new `DEVELOPMENT.md` covers running locally, deploying and releasing.
+
 ## [1.0.0] - 2026-12-04
 
 First tagged release.
