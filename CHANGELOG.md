@@ -10,6 +10,8 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Added
 - **Ship paint:** tap **Paint** in the corner of the dry dock's 3D view to pick one of eight colour schemes
   (Standard, Arctic, Cobalt, Jade, Violet, Stealth, Gold, Sand). It repaints your ship live, carries into battle,
@@ -31,7 +33,7 @@ and the game uses [Semantic Versioning](https://semver.org/):
 - On phones the dry dock's 3D view now runs edge to edge.
 
 ### Fixed
-- Phone parts strip: long card descriptions (such as Upgrade and Scrap in endless mode) wrap inside
+- Phone parts strip: long card descriptions (such as Upgrade and Scrap) wrap inside
   the card instead of running past its edge.
 
 ## [1.1.0] - 2026-12-04
@@ -92,7 +94,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/PresleyWong/ship-builder-duel/releases/tag/v1.0.0
 [0.2.0]: https://github.com/PresleyWong/ship-builder-duel/commit/4c4f865
