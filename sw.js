@@ -1,6 +1,6 @@
 /* Ship Builder Duel service worker: precaches the whole game so it plays offline.
    Bump VERSION whenever you change any file, so players get the update. */
-const VERSION = 'sbd-v1';
+const VERSION = 'sbd-v5';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
