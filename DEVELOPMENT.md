@@ -38,15 +38,18 @@ Progress lives in the browser's `localStorage`:
 
 | Key                  | Contents                                                              |
 | -------------------- | --------------------------------------------------------------------- |
-| `sbd1`               | The active game (campaign or endless run)                             |
-| `sbdCamp` / `sbdRun` | The parked campaign or endless run while the other mode is active     |
-| `sbdBest`            | Best endless wave and score                                           |
-| `sbdMeta`            | Stardust balance and Stardust lab upgrades (kept across endless runs) |
+| `sbd1`               | The current run                                                       |
+| `sbdBest`            | Best wave and score                                                   |
+| `sbdMeta`            | Stardust balance and Stardust lab upgrades (kept across runs)         |
 | `sbdMute`            | Sound on or off                                                       |
 | `sbdPaint`           | Chosen ship paint scheme (index into `PAINTS` in `index.html`)        |
 | `sbdSeenHint`        | Set once the player closes the "How to build" tips on a phone         |
 
 Saved games carry a format version (`v`). `SAVE_V` and `migrate()` in `index.html` handle upgrading older saves.
+Version 2 merged the old campaign into the run: a campaign save becomes a run at the same wave, and the
+old `sbdCamp` / `sbdRun` keys (a parked second game) are folded in on load, keeping whichever was further along.
+
+Waves 1 to 5 use the hand-built ships in `FOES` (via `trainFoe()`); later waves come from `genFoe()`.
 
 ## Release an update
 

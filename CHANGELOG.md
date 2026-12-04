@@ -17,6 +17,13 @@ and the game uses [Semantic Versioning](https://semver.org/):
 - **Expand** button next to Paint in the dry dock: shows your ship full screen to admire or paint it. Tap Close to go back.
 
 ### Changed
+- **One game mode.** The separate campaign is gone: every run now starts with the five hand-built
+  contacts as **training waves 1 to 5**, then carries on into generated systems, bosses and the black market.
+  Clearing wave 5 shows "Sector cleared". The campaign / endless switch is removed and "Start a new campaign"
+  is now "Start a new run".
+- **Saves upgrade automatically** (save format v2): a campaign in progress becomes a run at the same wave with
+  its ship and credits, plus points for the contacts already beaten. If you also had a parked endless run, the
+  one that was further along is kept.
 - **Full-screen battles on phones:** the 3D scene fills the whole screen, with health bars over the top and the
   Fire / Evade / Repair / Retreat buttons in one row over the bottom. The camera keeps both ships in the open space
   between them. The aim plans are behind a **Plans** button (tapping the enemy ship still aims), the battle log shows

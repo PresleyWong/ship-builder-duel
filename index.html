@@ -248,7 +248,7 @@ body.viewbig{overflow:hidden}
 <div class="wrap">
   <header class="top">
     <h1>Ship Builder Duel</h1>
-    <div class="hud"><span class="chip" id="prog">Contact <b id="lvl">1</b>/5</span><span class="chip" id="bestc" hidden></span><span class="chip cr"><b id="cr">0</b> cr</span><button id="snd" class="chip snd" aria-pressed="false" title="Sound on or off"></button></div>
+    <div class="hud"><span class="chip" id="prog">Wave <b id="lvl">1</b></span><span class="chip" id="bestc" hidden></span><span class="chip cr"><b id="cr">0</b> cr</span><button id="snd" class="chip snd" aria-pressed="false" title="Sound on or off"></button></div>
   </header>
 
   <section id="build" class="dock">
@@ -300,7 +300,7 @@ body.viewbig{overflow:hidden}
     </div>
   </section>
 
-  <div class="foot"><span>Original game. Aim by tapping the enemy ship or its plan; only exposed parts can be targeted.</span><span><button id="install" class="install" hidden>Install app</button> <button id="newgame" class="link">Start a new campaign</button> · <button id="about" class="link">About</button> · <span id="ver"></span></span></div>
+  <div class="foot"><span>Original game. Aim by tapping the enemy ship or its plan; only exposed parts can be targeted.</span><span><button id="install" class="install" hidden>Install app</button> <button id="newgame" class="link">Start a new run</button> · <button id="about" class="link">About</button> · <span id="ver"></span></span></div>
 </div>
 <div id="modal" class="modal" hidden><div class="panel"><h2 id="mt"></h2><p id="mp"></p><div id="mopts" class="mopts" hidden></div><button id="mb" class="btn go">Back to dry dock</button></div></div>
 <div id="upd" class="upd" role="status" hidden><span>A new version is ready.</span><button id="updgo" class="btn">Reload</button><button id="updno" class="link">Later</button></div>
@@ -430,21 +430,23 @@ const SFX=(()=>{
 })();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Save format version. Bump it when the shape of the saved state changes, and add a step to migrate(). */
-const SAVE_V=1;
+const SAVE_V=2;
 function migrate(src){if(!src||typeof src!=='object')return null;let v=+src.v||0;
   if(v>SAVE_V)return null; /* saved by a newer build: ignore rather than misread it */
   /* v0 -> v1: no field changes; v0 saves just lack the version tag (norm() still upgrades the old 7x5 grid) */
   if(v<1)v=1;
+  /* v1 -> v2: campaign mode was merged into the run. A campaign at contact N becomes a run at wave N with the same ship and credits */
+  if(v<2){if(src.mode!=='endless'){const w=Math.max(1,Math.min(5,(+src.level||0)+1));let sc=0;for(let i=1;i<w;i++)sc+=100*i;
+    src=Object.assign({},src,{mode:'endless',wave:w,score:sc,seed:1+Math.floor(Math.random()*1e6),dmg:{},free:{},mk:{},inv:{},exp:{},perks:[],market:null})}v=2}
   return Object.assign({},src,{v})}
-const newCampaign=()=>({v:SAVE_V,mode:'campaign',credits:80,level:0,grid:parse(STARTER),mk:{},inv:{},exp:{},perks:[],free:{},dmg:{}});
 function newEndless(grid,credits,raw){const m=raw?null:meta();const S2={v:SAVE_V,mode:'endless',credits:credits==null?150+(m?60*m.lv.seed:0):credits,level:0,wave:1,score:0,seed:1+Math.floor(Math.random()*1e6),grid:grid||parse(STARTER),dmg:{},free:{},mk:{},inv:{},exp:{},perks:[],market:null};
   if(m&&m.lv.proto){const t=Math.random()<.5?'P':'Q';S2.inv[t]=1}return S2}
 function norm(src){src=migrate(src);if(!src||!Array.isArray(src.grid))return null;let g=src.grid,sh=0;
   if(g.length===5&&Array.isArray(g[0])&&g[0].length===7){g=[Array(COLS).fill(null),...g.map(r=>[null,...r,null]),Array(COLS).fill(null)];sh=1}
   if(g.length!==ROWS||g.some(r=>!Array.isArray(r)||r.length!==COLS))return null;g=g.map(r=>r.map(t=>T[t]?t:null));
   const mv=o=>{const n={};for(const k in o||{}){const[r,c]=k.split(',').map(Number);n[(r+sh)+','+(c+sh)]=+o[k]||0}return n};
-  if(src.mode==='endless')return Object.assign(newEndless(g,+src.credits||0,true),{wave:Math.max(1,+src.wave||1),score:+src.score||0,seed:+src.seed||1,dmg:mv(src.dmg),free:src.free||{},mk:mv(src.mk),inv:src.inv||{},exp:src.exp||{},perks:Array.isArray(src.perks)?src.perks:[],market:Array.isArray(src.market)?src.market:null});
-  return Object.assign(newCampaign(),{credits:+src.credits||0,level:Math.min(FOES.length-1,+src.level||0),grid:g})}
+  return Object.assign(newEndless(g,+src.credits||0,true),{wave:Math.max(1,+src.wave||1),score:+src.score||0,seed:+src.seed||1,dmg:mv(src.dmg),free:src.free||{},mk:mv(src.mk),inv:src.inv||{},exp:src.exp||{},perks:Array.isArray(src.perks)?src.perks:[],market:Array.isArray(src.market)?src.market:null});
+}
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function best(){const b=lsGet('sbdBest');return{wave:+(b&&b.wave)||0,score:+(b&&b.score)||0}}
 const META=[
@@ -460,13 +462,13 @@ const disc=()=>Math.max(.5,1-.15*perk('qm'));
 const upCost=(t,mk)=>Math.round(Math.max(30,T[t].cost||T[t].val||0)*Math.pow(2,mk)*disc());
 const EXPS=[['nose','Nose column'],['tail','Tail column'],['top','Top row'],['bottom','Bottom row']],EXPC=[500,900,1400,2000];
 const expCost=()=>Math.round(EXPC[Object.keys(S.exp||{}).length]*(1-.15*meta().lv.deeds));
-function region(){if(S.mode!=='endless')return BASE;const e=S.exp||{};return[e.top?0:1,e.bottom?6:5,e.tail?0:1,e.nose?8:7]}
+function region(){const e=S.exp||{};return[e.top?0:1,e.bottom?6:5,e.tail?0:1,e.nose?8:7]}
 const unlocked=(r,c)=>{const g=region();return r>=g[0]&&r<=g[1]&&c>=g[2]&&c<=g[3]};
 function bbox(s,b){let[r0,r1,c0,c1]=b;each(s,(m,r,c)=>{r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)});return[r0,r1,c0,c1]}
 const TRAITS={shielded:{n:'Shielded',d:'+14 shield that recharges faster'},swarm:{n:'Swarm',d:'launches 2 extra drones every turn'},regen:{n:'Regenerating',d:'repairs itself every turn'},evasive:{n:'Evasive',d:'+12% evasion'},armored:{n:'Armored',d:'every part takes 1 less damage'},overcharged:{n:'Overcharged',d:'+15% weapon damage'}};
 function setBest(w,sc){const b=best(),n={wave:Math.max(b.wave,w),score:Math.max(b.score,sc)};lsSet('sbdBest',n);return n}
 
-/* ---- endless mode: generated contacts ---- */
+/* ---- contacts: waves 1-5 are the hand-made training ships (FOES), later waves are generated ---- */
 const NM1=['Rust','Void','Ember','Hollow','Grim','Shard','Cinder','Pale','Iron','Static','Ashen','Brine','Gale','Umber','Frost','Quill','Scald','Mire'];
 const NM2=['Skiff','Corsair','Cutter','Lancer','Hauler','Marauder','Picket','Raider','Breaker','Gunboat','Sloop','Prowler','Tender','Harrier'];
 const BOSSN=['Bastion','Leviathan','Monolith','Sovereign','Tyrant','Colossus','Citadel'];
@@ -508,14 +510,16 @@ function genFoe(wave,seed){
   return{n:boss?`${p2(NM1)} ${p2(BOSSN)}`:`${p2(NM1)} ${p2(NM2)}`,note:bits.join(' '),ai:wave<=2?0:wave<=5?1:2,reward:Math.round((90+wave*22)*(boss?3:1)),g:rows,hpMul,dmgMul,boss,wave,mk,traits:tr,
     sys:`${p2(SY1)}${p2(['a','is','en','or','ix','um','',''])} ${p2(SY2)}`,theme:seed*53+wave*7}}
 const FCACHE={};
-function curFoe(){if(S.mode!=='endless')return FOES[S.level];const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=genFoe(S.wave,S.seed))}
+const TRAIN=FOES.length;
+function trainFoe(wave,seed){const f=FOES[wave-1];return Object.assign({},f,{train:true,wave,boss:false,traits:[],mk:{},hpMul:1,dmgMul:1,reward:Math.round(90+wave*22),sys:'Training',theme:seed*53+wave*7})}
+function curFoe(){const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=S.wave<=TRAIN?trainFoe(S.wave,S.seed):genFoe(S.wave,S.seed))}
 function foeShip(f){const s=mkShip(parse(f.g)),hm=f.hpMul||1;each(s,(m,r,c)=>{m.mk=(f.mk&&f.mk[r+','+c])||1;m.hp=m.max=Math.round(T[m.t].hp*(1+.25*K(m))*hm)});s.dmgMul=f.dmgMul||1;
   const tr=f.traits||[];if(tr.includes('shielded')){s.shB=14;s.rgB=4}if(tr.includes('swarm'))s.swarm=1;if(tr.includes('regen'))s.regen=3+Math.floor(f.wave/5);if(tr.includes('evasive'))s.evB=12;if(tr.includes('armored'))s.armB=1;return s}
-function playerShip(noDmg){const s=mkShip(S.grid);if(S.mode!=='endless')return s;const hm=(1+.04*meta().lv.frame)*(1+.1*perk('hul'));
+function playerShip(noDmg){const s=mkShip(S.grid);const hm=(1+.04*meta().lv.frame)*(1+.1*perk('hul'));
   each(s,(m,r,c)=>{const k=r+','+c;m.mk=(S.mk&&S.mk[k])||1;m.hp=m.max=Math.round(T[m.t].hp*(1+.25*K(m))*hm);const d=!noDmg&&S.dmg&&S.dmg[k];if(d)m.hp=Math.max(m.t==='C'?1:0,m.max-d)});
   s.dmgMul=1+.1*perk('gun');s.shMul=1+.25*perk('shd');s.evB=6*perk('thr');return s}
 function dmgInfo(){const s=playerShip();let hp=0,max=0,dead=0;each(s,m=>{hp+=m.hp;max+=m.max;if(!m.hp)dead++});return{hp,max,dead,missing:max-hp}}
-let S=newCampaign(),hist=[],tool='L',B=null,busy=false,lastPlaced=null;
+let S=newEndless(),hist=[],tool='L',B=null,busy=false,lastPlaced=null;
 
 function mkShip(g){return {cells:g.map(r=>r.map(t=>t?{t,hp:T[t].hp,max:T[t].hp,cd:0,ammo:(T[t].w&&T[t].w.ammo)||0,on:true}:null)),sh:0,boost:0}}
 function each(s,f){s.cells.forEach((row,r)=>row.forEach((m,c)=>{if(m)f(m,r,c)}))}
@@ -892,8 +896,8 @@ function cellHTML(m,r,c,o){
 function gridHTML(s,o){const[r0,r1,c0,c1]=o.rg||[0,ROWS-1,0,COLS-1];let h='';for(let r=r0;r<=r1;r++)for(let i=c0;i<=c1;i++){const c=o.flip?c1-(i-c0):i;h+=cellHTML(s.cells[r][c],r,c,o)}return h}
 function putGrid(el,s,o){const rg=o.rg||[0,ROWS-1,0,COLS-1];el.style.gridTemplateColumns=`repeat(${rg[3]-rg[2]+1},var(${el.classList.contains('tac')?'--tc':'--pc'}))`;el.innerHTML=gridHTML(s,o)}
 function renderBuild(){
-  const EN=S.mode==='endless',s=playerShip(true),a=analyze(s);
-  if(tool!=='U'&&tool!=='X'&&!T[tool]||(T[tool]&&T[tool].spec&&!(S.inv[tool]>0)))tool='L';if(!EN&&(tool==='U'||(T[tool]&&T[tool].spec)))tool='L';
+  const EN=true,s=playerShip(true),a=analyze(s);
+  if(tool!=='U'&&tool!=='X'&&!T[tool]||(T[tool]&&T[tool].spec&&!(S.inv[tool]>0)))tool='L';
   putGrid($('bgrid'),s,{rg:EN?[0,ROWS-1,0,COLS-1]:BASE,loose:(r,c)=>!a.con.has(r*COLS+c),locked:EN?(r,c)=>!unlocked(r,c):null});
   if(DV)DV.rebuild(s);
   const cps=S.grid.flat().filter(t=>t==='C').length;
@@ -921,16 +925,14 @@ function renderBuild(){
   const f=curFoe(),fa=analyze(foeShip(f)),pic=foePic(f);
   $('foePic').innerHTML=pic?`<img src="${pic}" alt="${f.n}">`:`<div class="plan tac" style="grid-template-columns:repeat(${bbox(foeShip(f),BASE)[3]-bbox(foeShip(f),BASE)[2]+1},var(--tc))">${gridHTML(foeShip(f),{flip:true,rg:bbox(foeShip(f),BASE)})}</div>`;
   const trs=(f.traits||[]).map(t=>`<span class="trait" title="${TRAITS[t].d}">${TRAITS[t].n}: ${TRAITS[t].d}</span>`).join('');
-  $('foeTxt').innerHTML=EN?`<h3>Wave ${f.wave}: ${f.n}${f.boss?'<span class="boss">BOSS</span>':''}</h3><p>${f.sys} system · pays ${Math.round(f.reward*credMul())} cr</p>${trs?`<p>${trs}</p>`:''}<p>${f.note}</p><p>Hull ${fa.max} · Evasion ${fa.ev}% · Shield ${fa.shMax} · ${+fa.dpt.toFixed(1)} dmg/turn</p>`
+  $('foeTxt').innerHTML=EN?`<h3>Wave ${f.wave}: ${f.n}${f.boss?'<span class="boss">BOSS</span>':''}</h3><p>${f.train?`Training contact ${f.wave} of ${TRAIN}`:f.sys+' system'} · pays ${Math.round(f.reward*credMul())} cr</p>${trs?`<p>${trs}</p>`:''}<p>${f.note}</p><p>Hull ${fa.max} · Evasion ${fa.ev}% · Shield ${fa.shMax} · ${+fa.dpt.toFixed(1)} dmg/turn</p>`
     :`<h3>Next: ${f.n}</h3><p>${f.note}</p><p>Hull ${fa.max} · Evasion ${fa.ev}% · Shield ${fa.shMax} · ${+fa.dpt.toFixed(1)} dmg/turn</p>`;
   const bb=best(),mt=meta();
-  $('cr').textContent=S.credits;$('prog').innerHTML=EN?`Wave <b>${S.wave}</b> · ${S.score} pts`:`Contact <b>${S.level+1}</b>/5`;
+  $('cr').textContent=S.credits;$('prog').innerHTML=`Wave <b>${S.wave}</b> · ${S.score} pts`;
   $('bestc').hidden=!bb.wave;$('bestc').innerHTML=`Best wave <b>${bb.wave}</b>`;
-  const lab=`<details class="lab" ${labOpen?'open':''}><summary>Stardust lab · ${mt.dust} stardust</summary><p>Permanent upgrades for every future endless run. You earn stardust whenever a run ends, more for deeper waves and higher scores.</p>${META.map(u=>{const lv=mt.lv[u.k],c=lv<u.max?u.cost[lv]:null;
+  const lab=`<details class="lab" ${labOpen?'open':''}><summary>Stardust lab · ${mt.dust} stardust</summary><p>Permanent upgrades for every future run. You earn stardust whenever a run ends, more for deeper waves and higher scores.</p>${META.map(u=>{const lv=mt.lv[u.k],c=lv<u.max?u.cost[lv]:null;
     return `<div class="lrow"><span><b>${u.n}</b> ${lv}/${u.max}<br><small>${u.d}</small></span><button class="btn" data-meta="${u.k}" ${c==null||c>mt.dust?'disabled':''}>${c==null?'Maxed':c+' dust'}</button></div>`}).join('')}</details>`;
-  $('modeBox').innerHTML=EN?`<span><b>Endless run.</b> A new system and a tougher ship every wave, a boss every 10th wave, a black market every 5th, and a pilot perk every 10th. Best: wave ${bb.wave}, ${bb.score} pts.</span><button id="modeSw" class="btn">Back to campaign</button>${S.perks.length?`<div class="perks">Pilot perks: ${S.perks.map(k=>`<span title="${PERKS[k].d}">${PERKS[k].n}</span>`).join('')}</div>`:''}${lab}`
-    :`<span><b>Endless mode:</b> random systems, endless waves, module upgrades, special loot, bosses and a high score.${bb.wave?` Best: wave ${bb.wave}.`:''}</span><button id="modeSw" class="btn">Play endless</button>${lab}`;
-  $('newgame').textContent=EN?'Start a new endless run':'Start a new campaign';
+  $('modeBox').innerHTML=`<span><b>Your run.</b> Waves 1 to 5 are training contacts. After that, a new system and a tougher ship every wave, a boss every 10th wave, a black market every 5th, and a pilot perk every 10th. Best: wave ${bb.wave}, ${bb.score} pts.</span>${S.perks.length?`<div class="perks">Pilot perks: ${S.perks.map(k=>`<span title="${PERKS[k].d}">${PERKS[k].n}</span>`).join('')}</div>`:''}${lab}`;
   // black market
   const mk=$('market');mk.hidden=!(EN&&S.market&&S.market.length);
   if(!mk.hidden)mk.innerHTML=`<h3>Black market</h3><p>A trader is docked here until the next market at wave ${Math.ceil(S.wave/5)*5+1}. Stock is random each visit.</p>`+S.market.map((o,i)=>{const d=T[o.t],th=thumb(o.t);
@@ -943,9 +945,9 @@ function renderBuild(){
   else $('fix').hidden=true;
 }
 let labOpen=false;
-const credMul=()=>S.mode==='endless'?(1+.08*meta().lv.sal)*(1+.2*perk('sal')):1;
+const credMul=()=>(1+.08*meta().lv.sal)*(1+.2*perk('sal'));
 function place(r,c){
-  const EN=S.mode==='endless',cur=S.grid[r][c],k=r+','+c;
+  const EN=true,cur=S.grid[r][c],k=r+','+c;
   if(!unlocked(r,c)){SFX.deny();$('detail').innerHTML='<b>Locked.</b> Expand the hull (under the blueprint) to build here.';return}
   const back=t=>{if(T[t].spec){S.inv[t]=(S.inv[t]||0)+1;return 0}return T[t].cost};
   const clr=key=>{if(S.dmg)delete S.dmg[key];if(S.mk)delete S.mk[key]};
@@ -971,35 +973,33 @@ $('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){
 $('undo').onclick=()=>{if(hist.length){SFX.scrap();S=hist.pop();save();renderBuild()}};
 $('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){if(T[t].spec)S.inv[t]=(S.inv[t]||0)+1;else S.credits+=T[t].cost;row[i]=null;const k=r+','+i;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
 function runDust(){const dust=Math.max(0,S.wave-1)+Math.floor(S.score/1500);if(dust){const m=meta();m.dust+=dust;lsSet('sbdMeta',m)}return dust}
-function newGame(){hist=[];if(S.mode==='endless'){runDust();setBest(S.wave-1,S.score);S=newEndless()}else S=newCampaign();tool='L';save();showBuild()}
-$('newgame').onclick=()=>{if(B&&!B.over)return;SFX.click();const EN=S.mode==='endless';
-  pickModal(EN?'Abandon this run?':'Start over?',EN?`You are on wave ${S.wave} with ${S.score} pts. Ending the run banks your stardust, then a new run starts with the starter ship.`:`This wipes your current campaign: your ship, credits and contact ${S.level+1}/5 progress. It cannot be undone.`,'var(--foe)',
-    [{k:'no',h:'Keep playing',d:'Go back to the dry dock'},{k:'yes',h:EN?'End run':'Start over',d:EN?'Bank stardust, new run':'Erase this campaign'}],
+function newGame(){hist=[];runDust();setBest(S.wave-1,S.score);S=newEndless();tool='L';save();showBuild()}
+$('newgame').onclick=()=>{if(B&&!B.over)return;SFX.click();const EN=true;
+  pickModal('Abandon this run?',`You are on wave ${S.wave} with ${S.score} pts. Ending the run banks your stardust, then a new run starts with the starter ship.`,'var(--foe)',
+    [{k:'no',h:'Keep playing',d:'Go back to the dry dock'},{k:'yes',h:'End run',d:'Bank stardust, new run'}],
     o=>{$('modal').hidden=true;if(o.k==='yes')newGame()})};
 $('ver').textContent='v'+(self.SBD_VERSION||'?');
 $('about').onclick=()=>{SFX.click();modal('Ship Builder Duel',`Version ${self.SBD_VERSION||'?'}\n\nAn original game. Build a ship on the blueprint grid, then duel AI ships in turn-based battles.\n\nCredits\n· 3D engine: three.js r147 (MIT License)\n· Fonts: Barlow and Saira Condensed (SIL Open Font License), via Google Fonts\n· Sound: synthesized live with the Web Audio API\n\nGame code released under the MIT License. See LICENSE and CHANGELOG.md in the repository.`,'var(--sel)');$('mp').classList.add('about');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Close';$('mb').focus()};
-function switchMode(){if(B)return;lsSet(S.mode==='endless'?'sbdRun':'sbdCamp',S);const o=norm(lsGet(S.mode==='endless'?'sbdCamp':'sbdRun'));
-  S=o&&o.mode!==S.mode?o:(S.mode==='endless'?newCampaign():newEndless());hist=[];tool='L';save();SFX.select();showBuild();window.scrollTo(0,0)}
-$('modeBox').addEventListener('click',e=>{if(e.target.closest('#modeSw'))return switchMode();const b=e.target.closest('[data-meta]');if(!b)return;
+$('modeBox').addEventListener('click',e=>{const b=e.target.closest('[data-meta]');if(!b)return;
   const m=meta(),u=META.find(x=>x.k===b.dataset.meta),lv=m.lv[u.k],c=u.cost[lv];if(lv>=u.max||c>m.dust){SFX.deny();return}m.dust-=c;m.lv[u.k]=lv+1;lsSet('sbdMeta',m);SFX.repair();renderBuild()});
 $('modeBox').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lab'))labOpen=e.target.open},true);
 $('market').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||!S.market)return;const o=S.market[+b.dataset.buy];if(!o||o.price>S.credits){SFX.deny();return}
   snap();S.credits-=o.price;S.inv[o.t]=(S.inv[o.t]||0)+1;S.market.splice(+b.dataset.buy,1);tool=o.t;SFX.place();save();renderBuild()});
 $('expand').addEventListener('click',e=>{const b=e.target.closest('[data-exp]');if(!b)return;const c=expCost();if(c>S.credits){SFX.deny();return}
   snap();S.credits-=c;S.exp[b.dataset.exp]=true;SFX.launch();save();renderBuild()});
-$('fix').onclick=()=>{if(S.mode!=='endless')return;const d=dmgInfo(),rate=perk('eng')?.5:1;let pts=Math.min(d.missing,Math.floor(S.credits/rate));if(!pts){SFX.deny();return}snap();S.credits-=Math.ceil(pts*rate);
+$('fix').onclick=()=>{const d=dmgInfo(),rate=perk('eng')?.5:1;let pts=Math.min(d.missing,Math.floor(S.credits/rate));if(!pts){SFX.deny();return}snap();S.credits-=Math.ceil(pts*rate);
   for(const k of Object.keys(S.dmg)){const u=Math.min(pts,S.dmg[k]);S.dmg[k]-=u;pts-=u;if(!S.dmg[k])delete S.dmg[k];if(!pts)break}SFX.repair();save();renderBuild()};
 
 /* ======================= BATTLE ======================= */
 function log(txt,cls){B.log.unshift([txt,cls]);B.log.length=Math.min(B.log.length,30);$('log').innerHTML=B.log.map(([t,c])=>`<li class="${c||''}">${t}</li>`).join('')}
 function launch(){
-  const f=curFoe(),EN=S.mode==='endless';
+  const f=curFoe(),EN=true;
   B={p:playerShip(),e:foeShip(f),foe:f,turn:1,aim:null,log:[],over:false};
   for(const s of[B.p,B.e]){const a=analyze(s);s.sh=a.shMax;s.shCap=a.shMax;s.cloak=a.cloak}
   if(BV)BV.theme(EN?f.theme:null);$('aFlee').querySelector('small').textContent=EN?'ends the run':'forfeit fight';
   $('build').hidden=true;$('battle').hidden=false;document.body.classList.add('inbattle');$('ename').textContent=f.n;$('log').innerHTML='';
   if(BV){BV.setup();BV.w=0}SFX.launch();SFX.hum(true);
-  if(EN)log(`Wave ${f.wave}: jumped into the ${f.sys} system.`);
+  log(f.train?`Wave ${f.wave}: training contact ${f.wave} of ${TRAIN}.`:`Wave ${f.wave}: jumped into the ${f.sys} system.`);
   log(`${f.boss?'Boss contact':'Contact'}: ${f.n}. You have the first shot.`);
   if(f.traits&&f.traits.length)log(`Enemy traits: ${f.traits.map(t=>TRAITS[t].n+' ('+TRAITS[t].d+')').join(', ')}.`,'e');
   if(B.p.cloak)log(`Phase cloak charged: the first ${B.p.cloak>1?B.p.cloak+' hits':'hit'} will pass through.`,'p');renderBattle();window.scrollTo(0,0);
@@ -1135,13 +1135,7 @@ async function end(win,fled){
   busy=true;renderBattle();
   if(!fled){await wait(300);await breakup(win?'e':'p');await wait(1300)}
   busy=false;SFX.hum(false);win?SFX.win():SFX.lose();
-  const f=B.foe;let t,p,btn='Back to dry dock';
-  if(S.mode==='endless')return endEndless(win,fled);
-  if(win){S.level++;S.credits+=f.reward;
-    if(S.level>=FOES.length){t='Sector cleared';p=`The ${f.n} is drifting wreckage. You beat all five contacts. Your ship and credits carry on into endless mode: a new system every wave, tougher ships, and a boss every 10th wave.`;btn='Enter endless mode';lsSet('sbdCamp',newCampaign());S=newEndless(S.grid,S.credits);hist=[]}
-    else{t='Contact destroyed';p=`The ${f.n} breaks apart after ${B.turn} turns. +${f.reward} cr. Your ship is fully repaired. Spend the credits, then face the ${FOES[S.level].n}.`}}
-  else{t=fled?'You broke off':'Cockpit lost';p=`The ${f.n} wins this round. Your parts are recovered, so rework the design and try again.`}
-  save();modal(t,p,win?'var(--sel)':'var(--foe)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent=btn;$('mb').focus();
+  return endEndless(win,fled);
 }
 $('mb').onclick=()=>{SFX.click();$('modal').hidden=true;showBuild()};
 function modal(t,p,col){$('mp').classList.remove('about');$('mt').textContent=t;$('mt').style.color=col;$('mp').textContent=p;$('modal').hidden=false}
@@ -1156,7 +1150,7 @@ function endEndless(win,fled){
   const f=B.foe,wv=f.wave;
   if(!win){const bb=setBest(wv-1,S.score),rec=S.score>0&&S.score>=bb.score,dust=runDust(),m=meta();
     modal('Run over',`${fled?'You broke off':'The '+f.n+' got your cockpit'} on wave ${wv}. Final score ${S.score} pts.${rec?' New best!':` Best: wave ${bb.wave}, ${bb.score} pts.`} You earned ${dust} stardust (${m.dust} in the bank) for permanent upgrades in the Stardust lab. A new run starts with the starter ship.`,'var(--foe)');
-    S=newEndless();hist=[];save();$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='New endless run';$('mb').focus();return}
+    S=newEndless();hist=[];save();$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Start a new run';$('mb').focus();return}
   const reward=Math.round(f.reward*credMul()),bonus=Math.max(0,12-B.turn)*15,pts=100*wv+bonus+(f.boss?1000:0);S.score+=pts;S.credits+=reward;
   const patch=perk('eng')?.4:.25;
   S.dmg={};each(B.p,(m,r,c)=>{const lost=m.max-m.hp-Math.ceil(m.max*patch);if(lost>0)S.dmg[r+','+c]=lost});
@@ -1165,7 +1159,8 @@ function endEndless(win,fled){
   const sp=f.boss||Math.random()<.12?randSpec(f.boss?.5:.2):null;
   const opts=[{k:'cr',h:'Credit cache',d:`+${cr} cr`},{k:'fix',h:'Field repair',d:d.missing?`Fix all ${d.missing} points of hull damage (hull at ${Math.round(100*d.hp/d.max)}%)`:'Hull is already sound. Adds 25 cr instead.'},
     sp?{k:'spec',h:`${f.boss?'Boss drop':'Lucky find'}: ${T[sp].n} (${T[sp].spec})`,d:T[sp].d.replace(/^Special\. /,'')}:{k:'part',h:`Salvaged ${T[pt].n.toLowerCase()}${n>1?' x2':''}`,d:`Install ${n>1?'them':'it'} for free (worth ${T[pt].cost*n} cr)`}];
-  pickModal(f.boss?'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} breaks apart. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
+  const sector=f.train&&wv===TRAIN;
+  pickModal(f.boss?'Boss destroyed':sector?'Sector cleared':`Wave ${wv} cleared`,`${sector?'You beat all five training contacts. From here every wave is a new system with a tougher ship, and a boss waits every 10th wave. ':''}The ${f.n} breaks apart. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
     if(o.k==='cr')S.credits+=cr;else if(o.k==='fix'){if(d.missing)S.dmg={};else S.credits+=25}else if(o.k==='spec'){S.inv[sp]=(S.inv[sp]||0)+1;tool=sp}else{S.free[pt]=(S.free[pt]||0)+n;tool=pt}
     save();
     if(wv%10===0){const ks=Object.keys(PERKS).sort(()=>Math.random()-.5).slice(0,3);
@@ -1216,7 +1211,10 @@ renderPaint();
 const start=d=>{
   let src=d&&d.grid?d:null;
   if(!src){try{src=JSON.parse(localStorage.getItem('sbd1')||'null')}catch(e){}}
-  const ns=norm(src);if(ns)S=ns;
+  let ns=norm(src);
+  /* before v2 a campaign and a run could both be saved (one parked under sbdCamp/sbdRun). Keep whichever is further along. */
+  for(const k of['sbdRun','sbdCamp']){const o=norm(lsGet(k));if(o&&(!ns||o.wave>ns.wave))ns=o;try{localStorage.removeItem(k)}catch(e){}}
+  if(ns){S=ns;save()}
   let ok3=false;try{ok3=init3D()}catch(e){console.error(e);ok3=false;G3.ok=false}
   if(ok3){try{applyPaint();DV=makeDockView();BV=makeBattleView()}catch(e){console.error(e);G3.ok=false;DV=BV=null}}
   if(!G3.ok){$('bview').innerHTML='<div class="msg">The 3D view could not start on this device (WebGL is off or the 3D library did not load). The game still plays from the blueprint.</div>';$('arena').style.aspectRatio='auto';$('arena').style.minHeight='120px'}
