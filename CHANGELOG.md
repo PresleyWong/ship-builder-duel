@@ -10,6 +10,40 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08
+
+A large content and polish update. The game was rebuilt on a newer version of the design, so a few
+1.2.0 features are gone (see **Removed**).
+
+### Added
+- **Title screen, story and tutorial:** a loading screen with tips, a 3D flyby title screen with Continue and New run,
+  a short skippable intro story set in the Lantern Reach, and one-time tips that teach the dry dock and battles.
+- **Star map:** each run starts on a branching map of fights, elites, events and shops, ending at the Iron Concord armada
+  and the Warden Frigate, then carries on into endless waves. Losing or retreating ends the run, with a Run over screen.
+- **Space hazards:** asteroids, ion storms, solar flares and nebulae, plus subsystem damage (thrusters, reactor, cockpit, missile racks).
+- **Part tiers:** Rare, Epic and Legendary parts from drops and the black market. The black market can be rerolled for credits.
+- **Pilot skill tree** with skill points earned on milestone waves and bosses, and active skills on keys 1 to 3.
+- **Factions and rival captains:** four factions, named enemy captains with portraits and taunts, boss intro cards,
+  and enemy captain skills that grow stronger deeper into a run.
+- **Codex** with world, faction, system, captain, part, hazard and captain skill entries that unlock as you play.
+- **Achievements** (44), lifetime stats, run history and a **ship hangar** that saves up to 12 blueprints.
+- **Settings:** graphics quality, separate volume sliders, colour-blind mode, key rebinding, replay tutorial or intro.
+- **Cosmetics:** paint jobs, decals and engine trails bought with stardust in the Stardust lab.
+- **Game feel:** sci-fi HUD, hit-stop, camera shake, styled damage numbers, slow-motion kill cam, a Ship AI announcer
+  (optional voice) and adaptive music for the dock, battles, bosses and the armada.
+
+### Changed
+- Balance pass: tier limits removed, skill points are rarer, and deep endless waves were retuned.
+- Faster loading and smoother frame rates on phones.
+
+### Removed
+- The **About** screen and the version number in the footer.
+- The **"A new version is ready"** banner. Installed copies now pick up updates the next time the game is opened.
+- The 1.2.0 **paint picker** (eight schemes). Paint is now a Stardust lab cosmetic, and the old choice is not carried over.
+- The dry dock **Expand** view.
+- **Training waves 1 to 5** and "Sector cleared": runs now start on the star map.
+- Save format v2 and its automatic upgrade code (`SAVE_V`, `migrate()`). The run save key is still `sbd1`.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
@@ -94,7 +128,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/PresleyWong/ship-builder-duel/releases/tag/v1.0.0
