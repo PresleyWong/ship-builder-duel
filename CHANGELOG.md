@@ -10,6 +10,24 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
+### Added
+- **Sell rare tech:** pick a Rare, Epic or Legendary part in your cargo and tap **Sell one** under its description
+  to get 40% of its base trader price in credits. Epic and Legendary sales ask you to confirm first,
+  and Undo brings a sold part back. To sell a part that is on your ship, scrap it back to cargo first.
+
+### Changed
+- **Rare tech keeps its upgrades:** scrapping an upgraded Rare, Epic or Legendary part now returns it to cargo with its
+  Mk level (shown as, for example, "Gauss cannon Mk III"), and installing it again restores the upgrade.
+  Selling an upgraded part also pays back a quarter of what its upgrades cost. Parts already in cargo count as Mk I.
+- **Full-screen battles on phones are back** (as in 1.2.0): the 3D scene fills the screen and the title bar hides.
+  Health bars sit over the top, and Fire / Evade / Repair / Retreat plus your active skills stay along the bottom with
+  no scrolling. The aim plans are behind a **Plans** button, the battle log shows its latest line and opens when tapped,
+  and a Sound button is available mid-battle. Ship AI callouts and Codex and achievement toasts move clear of the health bars.
+- **Enemy volleys are easier to follow:** after every enemy turn the battle log adds one highlighted line, such as
+  "Enemy volley: 5/7 hit, 34 damage." On phones it is the line the one-line log shows. Enemy firepower is unchanged.
+
 ## [1.3.0] - 2026-12-08
 
 A large content and polish update. The game was rebuilt on a newer version of the design, so a few
@@ -128,7 +146,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.0.0...v1.1.0
