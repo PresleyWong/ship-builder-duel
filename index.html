@@ -162,9 +162,6 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .offer.t3 b{color:#ffd35c}
 #warn li.tierli{color:#cfe0f7}
 .trait.tt{border-color:#b46bff;color:#e2c6ff}
-.cell.spec{box-shadow:inset 0 0 8px #c77dff}
-.part.spec.rare{border-color:#6fb6ff;box-shadow:0 0 10px rgba(111,182,255,.45)}
-.part.spec.epic{border-color:#c77dff;box-shadow:0 0 12px rgba(199,125,255,.55)}
 .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;margin-left:4px;background:#55606f}
 .esk{margin:4px 0 6px}.esk>small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1px}
 .ek{display:inline-block;border:1px solid #6fd3ff;color:#c9efff;border-radius:4px;padding:1px 6px;font-size:12px;margin:2px 4px 0 0;line-height:1.35}.ek b{font-weight:700}.ek i{font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin:0 2px 0 5px}
@@ -222,6 +219,14 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .bar b{font-family:"Saira Condensed",sans-serif;font-size:15px;white-space:nowrap}
 @media(max-width:520px){.bar{grid-template-columns:1fr max-content}.bar span{display:none}.hud3 h3{font-size:18px}}
 .floats{position:absolute;inset:0;pointer-events:none;z-index:3}
+.aimr{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+.aimr i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:2px solid #ffd23f;border-radius:50%;box-shadow:0 0 12px #ffd23f,inset 0 0 8px rgba(255,210,63,.5);animation:aimp 1.1s ease-in-out infinite}
+.aimr i::before,.aimr i::after{content:"";position:absolute;background:#ffd23f}.aimr i::before{left:50%;top:-8px;bottom:-8px;width:2px;margin-left:-1px;-webkit-mask:linear-gradient(#000 0 10px,transparent 10px calc(100% - 10px),#000 0);mask:linear-gradient(#000 0 10px,transparent 10px calc(100% - 10px),#000 0)}
+.aimr i::after{top:50%;left:-8px;right:-8px;height:2px;margin-top:-1px;-webkit-mask:linear-gradient(90deg,#000 0 10px,transparent 10px calc(100% - 10px),#000 0);mask:linear-gradient(90deg,#000 0 10px,transparent 10px calc(100% - 10px),#000 0)}
+.aimr b{position:absolute;top:28px;left:0;transform:translateX(-50%);white-space:nowrap;font:700 12px/1.3 "Saira Condensed",sans-serif;letter-spacing:.03em;color:#fff;background:rgba(4,14,34,.85);border:1px solid #ffd23f;border-radius:4px;padding:2px 7px}
+.aimr b:empty{display:none}.aimr.hov i{border-color:rgba(255,255,255,.75);box-shadow:none;animation:none;width:36px;height:36px;left:-18px;top:-18px;border-style:dashed}.aimr.hov i::before,.aimr.hov i::after{display:none}
+@keyframes aimp{50%{transform:scale(.84);opacity:.75}}
+@media(prefers-reduced-motion:reduce){.aimr i{animation:none}}
 .float{position:absolute;pointer-events:none;font:700 22px/1 "Saira Condensed",sans-serif;transform:translate(-50%,-50%);animation:up 1s forwards;paint-order:stroke;-webkit-text-stroke:3px #06183a;white-space:nowrap}
 .float.dmg{color:#fff}.float.miss{color:var(--mute);font-size:17px}.float.shd{color:var(--sh)}.float.heal{color:var(--ok)}.float.boom{color:var(--foe);font-size:26px}
 @keyframes up{to{transform:translate(-50%,-180%);opacity:0}}
@@ -525,7 +530,7 @@ body{background:radial-gradient(ellipse 90% 50% at 50% -8%,rgba(40,110,200,.55),
 }
 </style>
 <div id="loader" class="loader" role="status" aria-live="polite"><div class="lbox"><div class="llogo"><span>SHIP BUILDER</span><b>DUEL</b></div><div class="lbar"><i id="lbarI"></i></div><div class="lmeta"><span id="lmsg">Starting the engines</span><span id="lpct">0%</span></div><p id="ltip" class="ltip"></p></div></div>
-<script>(function(){var T=["Only <b>exposed</b> parts can be targeted. Shoot away armor to reach what is behind it.", "Every part needs <b>power</b>. The cockpit and reactors make it, so check the power readout before you launch.", "<b>Thrusters</b> raise evasion, so a lean ship dodges more shots.", "<b>Shields</b> soak damage and recharge at the start of every turn.", "<b>Elite</b> contacts on the star map hit harder, but drop special parts and Rare tech.", "Lose the <b>cockpit</b> and you lose the fight. Keep it wrapped in armor.", "Beat the armada and your run carries straight on into <b>endless waves</b>.", "Every run earns <b>stardust</b> for permanent upgrades in the lab, even when it ends badly."],i=Math.floor(Math.random()*T.length),cur=0,g=function(id){return document.getElementById(id)};function show(){var e=g('ltip');if(e)e.innerHTML='Tip: '+T[i++%T.length]}show();window.__tipT=setInterval(function(){var e=g('ltip');if(!e)return;e.style.opacity=0;setTimeout(function(){show();e.style.opacity=1},260)},3200);
+<script>(function(){var T=["Only <b>exposed</b> parts can be targeted. Shoot away armor to reach what is behind it.", "Every part needs <b>power</b>. The cockpit and reactors make it, so check the power readout before you launch.", "<b>Thrusters</b> raise evasion, so a lean ship dodges more shots.", "<b>Shields</b> soak damage and recharge at the start of every turn.", "<b>Elite</b> contacts on the star map hit harder, but drop Rare and Epic tech.", "Lose the <b>cockpit</b> and you lose the fight. Keep it wrapped in armor.", "Beat the armada and your run carries straight on into <b>endless waves</b>.", "Every run earns <b>stardust</b> for permanent upgrades in the lab, even when it ends badly."],i=Math.floor(Math.random()*T.length),cur=0,g=function(id){return document.getElementById(id)};function show(){var e=g('ltip');if(e)e.innerHTML='Tip: '+T[i++%T.length]}show();window.__tipT=setInterval(function(){var e=g('ltip');if(!e)return;e.style.opacity=0;setTimeout(function(){show();e.style.opacity=1},260)},3200);
 window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.width=p+'%';var q=g('lpct');if(q)q.textContent=Math.round(p)+'%';if(m){var mm=g('lmsg');if(mm)mm.textContent=m}}})();</script>
 </head>
 <body>
@@ -568,7 +573,7 @@ window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.widt
   <section id="battle" hidden>
     <div class="arena" id="arena">
       <div class="hud3"><div><h3>Your ship</h3><div id="pbars" class="bars"></div></div><div class="e"><h3 id="ename">Enemy</h3><div id="ebars" class="bars"></div></div></div>
-      <div class="floats" id="floats"></div><div class="cineT" id="cineT"></div><div class="hurt" id="hurt"></div><div class="bark" id="bark" role="status" aria-live="polite"></div>
+      <div class="floats" id="floats"></div><div class="aimr" id="aimr" hidden><i></i><b id="aiml"></b></div><div class="aimr hov" id="aimh" hidden><i></i></div><div class="cineT" id="cineT"></div><div class="hurt" id="hurt"></div><div class="bark" id="bark" role="status" aria-live="polite"></div>
     </div>
     <div class="tacs" id="tacs">
       <div><h4>Your ship</h4><div id="ptac" class="plan tac"></div></div>
@@ -637,19 +642,16 @@ const T={
   M:{n:'Missile rack',cost:45,mass:3,hp:6,pw:-1,w:{dmg:7,acc:95,ammo:3,guided:1},d:'Uses 1 power. 7 damage that skips shields and halves enemy evasion. 3 missiles per fight.'},
   S:{n:'Shield emitter',cost:40,mass:3,hp:6,pw:-2,sh:8,d:'Uses 2 power. Adds 8 to a ship-wide shield bubble that soaks hits and recharges 3 per turn.'},
   B:{n:'Repair bay',cost:35,mass:3,hp:6,pw:-1,d:'Uses 1 power. The Repair action fixes 6 more damage per bay.'},
-  P:{n:'Phase cloak',cost:0,val:150,mass:2,hp:6,pw:-1,spec:'rare',d:'Special. Uses 1 power. Bends light around the ship: the first hit that would land each fight passes harmlessly through (one per cloak).'},
-  Q:{n:'Reactive hull',cost:0,val:130,mass:4,hp:14,arm:1,spec:'rare',d:'Special. Charged plating with spines: takes 1 less damage and throws 3 damage back at the attacker every time it is hit.'},
-  D:{n:'Drone bay',cost:0,val:200,mass:3,hp:8,pw:-1,w:{dmg:4,acc:95,guided:1},spec:'epic',d:'Special. Uses 1 power. Launches a hunter drone every turn: 4 damage that slips past shields, 95% accuracy.'},
-  N:{n:'Nova lance',cost:0,val:260,mass:6,hp:10,pw:-3,w:{dmg:22,acc:82,cd:2,pierce:1},spec:'epic',d:'Special. Uses 3 power. A charged spinal lance: 22 damage that ignores armor, 82% accuracy, fires every third turn.'}
+  d:{n:'Hunter drone',mass:0,hp:0,w:{dmg:4,acc:95,guided:1},d:'Not a ship part: drones launched by Swarm enemies.'}
 };
-const SPECS='PQDN',RAR={common:'#cfe0f7',rare:'#6fb6ff',epic:'#c77dff'},MKN=['','I','II','III','IV','V'];
+const MKN=['','I','II','III','IV','V'];
 const tierOf=mk=>mk>=5?'epic':mk>=3?'rare':'common';
 const K=m=>Math.max(0,(m.mk||1)-1);
 const pwOf=m=>{const p=T[m.t].pw||0;if(p<=0)return p;const b=p+(K(m)>=2)+(K(m)>=4);return m.t==='R'&&m.tier?Math.round(b*[1,1.5,2,3][m.tier]):b};
 const thrOf=m=>T[m.t].thr?T[m.t].thr+3*K(m):0;
 const armOf=(m,s)=>(T[m.t].arm?(m.t==='A'&&m.tier===3?6:T[m.t].arm)+(K(m)>=2)+(K(m)>=4):0)+((s&&s.armB)||0);
 const dmgOf=(m,s)=>Math.round(T[m.t].w.dmg*(1+.2*K(m))*((s&&s.dmgMul)||1)*(s&&cpT(s)===3?1.25:1));
-const VIS=t=>t==='N'?'G':t==='D'?'M':t;
+const VIS=t=>t==='d'?'M':t;
 /* ---- part tiers: 0 common, 1 rare, 2 epic, 3 legendary ---- */
 const TIERN=['Common','Rare','Epic','Legendary'],TCOL=[0,0x4da3ff,0xb46bff,0xffc23d];
 const AB={
@@ -681,7 +683,7 @@ const randTier=tr=>'CHARELGMSB'[Math.floor(Math.random()*10)]+':'+tr;
 const sellP=id=>{const q=tp(id);if(!q)return 0;let up=0;for(let l=1;l<q.mk;l++)up+=Math.max(30,T[q.t].cost||T[q.t].val||0)*Math.pow(2,l);return Math.round(.4*tPrice(q.t,q.tier)+.25*up)};
 const tPrice=(t,tr,wv)=>Math.round(([0,2,4,8][tr]*Math.max(40,T[t].cost)+[0,100,300,800][tr]+(wv||0)*5)*(wv!=null?disc():1));
 const ORDER='CHARELGMSB';
-const COLR={P:'#c77dff',Q:'#ff8fd8',D:'#9ef0ff',N:'#ff6bd5',U:'#ffd23f',C:'#ffd23f',H:'#cfe0f7',A:'#93acd0',R:'#5df2b0',E:'#7fe0ff',L:'#ff9a6b',G:'#ff5a36',M:'#ffb347',S:'#8ab4ff',B:'#b6f27a'};
+const COLR={U:'#ffd23f',C:'#ffd23f',H:'#cfe0f7',A:'#93acd0',R:'#5df2b0',E:'#7fe0ff',L:'#ff9a6b',G:'#ff5a36',M:'#ffb347',S:'#8ab4ff',B:'#b6f27a'};
 const PATH={
   C:'<path d="M5 9h13l9 7-9 7H5z" fill="K" fill-opacity=".22"/><path d="M18 11.5l5 4.5-5 4.5z" fill="K"/>',
   H:'<rect x="5" y="5" width="22" height="22" rx="2" fill="K" fill-opacity=".14"/><circle cx="9.5" cy="9.5" r="1.4" fill="K"/><circle cx="22.5" cy="9.5" r="1.4" fill="K"/><circle cx="9.5" cy="22.5" r="1.4" fill="K"/><circle cx="22.5" cy="22.5" r="1.4" fill="K"/>',
@@ -694,10 +696,6 @@ const PATH={
   S:'<path d="M9 5a14 14 0 0 1 0 22" stroke="K" stroke-width="2.6"/><path d="M15 8a10 10 0 0 1 0 16"/>',
   B:'<circle cx="16" cy="16" r="11" fill="K" fill-opacity=".14"/><path d="M16 9v14M9 16h14" stroke="K" stroke-width="3.2"/>',
   X:'<path d="M8 8l16 16M24 8L8 24" stroke="#ff5a36" stroke-width="3"/>',
-  P:'<circle cx="16" cy="16" r="11" fill="K" fill-opacity=".16" stroke-dasharray="3 3"/><circle cx="16" cy="16" r="4.5" fill="K"/>',
-  Q:'<path d="M16 6l9 5v10l-9 5-9-5V11z" fill="K" fill-opacity=".28"/><path d="M16 6V2M25 11l3-2M25 21l3 2M16 26v4M7 21l-3 2M7 11l-3-2" stroke="K" stroke-width="2"/>',
-  D:'<rect x="5" y="18" width="22" height="9" rx="2" fill="K" fill-opacity=".2"/><path d="M9 13l7-6 7 6-7 3z" fill="K"/>',
-  N:'<rect x="3" y="11" width="9" height="10" rx="2" fill="K" fill-opacity=".25"/><path d="M12 16h16" stroke="K" stroke-width="4"/><circle cx="28" cy="16" r="2.4" fill="#fff"/>',
   U:'<path d="M16 4l10 11h-6v12h-8V15H6z" fill="K" fill-opacity=".3"/>'
 };
 function icon(t,flip){const g=PATH[t].replace(/K/g,COLR[t]||'#fff');return `<svg viewBox="0 0 32 32" fill="none" stroke="#eef5ff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${flip?`<g transform="translate(32 0) scale(-1 1)">${g}</g>`:g}</svg>`}
@@ -825,24 +823,29 @@ const SFX=(()=>{
 })();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newCampaign=()=>campLab({mode:'campaign',credits:80,score:0,level:0,grid:parse(STARTER),mk:{},inv:{},tier:{},tinv:{},sk:normSk(),sp:startSP(),mast:{},sl:0,exp:{},perks:[],free:{},dmg:{},market:null,map:genMap(1+Math.floor(Math.random()*1e6))});
-function campLab(c){try{const m=meta();c.credits+=30*m.lv.seed;if(m.lv.proto){const t=Math.random()<.5?'P':'Q';c.inv[t]=1}}catch(e){}return c}
+function campLab(c){try{const m=meta();c.credits+=30*m.lv.seed;if(m.lv.proto)c.tinv[randTier(1)]=1}catch(e){}return c}
 function newEndless(grid,credits,raw){const m=raw?null:meta();const S2={mode:'endless',credits:credits==null?150+(m?60*m.lv.seed:0):credits,level:0,wave:1,score:0,seed:1+Math.floor(Math.random()*1e6),grid:grid||parse(STARTER),dmg:{},free:{},mk:{},inv:{},tier:{},tinv:{},sk:normSk(),sp:m?m.lv.skill:0,mast:{},sl:0,exp:{},perks:[],market:null};
-  if(m&&m.lv.proto){const t=Math.random()<.5?'P':'Q';S2.inv[t]=1}return S2}
+  if(m&&m.lv.proto)S2.tinv[randTier(1)]=1;return S2}
 const skMig=src=>(+src.sp||0)+(!src.sk&&Array.isArray(src.perks)?3*src.perks.length:0);
 function norm(src){if(!src||!Array.isArray(src.grid))return null;let g=src.grid,sh=0;
   if(g.length===5&&Array.isArray(g[0])&&g[0].length===7){g=[Array(COLS).fill(null),...g.map(r=>[null,...r,null]),Array(COLS).fill(null)];sh=1}
-  if(g.length!==ROWS||g.some(r=>!Array.isArray(r)||r.length!==COLS))return null;g=g.map(r=>r.map(t=>T[t]?t:null));
+  if(g.length!==ROWS||g.some(r=>!Array.isArray(r)||r.length!==COLS))return null;
+  const tv=Object.assign({},src.tinv||{}),old=t=>typeof t==='string'&&t.length===1&&'PQDN'.includes(t),cv=t=>{const id=randTier('PQ'.includes(t)?1:2);tv[id]=(tv[id]||0)+1};
+  g.forEach(r=>r.forEach(t=>{if(old(t))cv(t)}));for(const t in src.inv||{})if(old(t))for(let i=0;i<Math.min(20,+src.inv[t]||0);i++)cv(t);
+  const mkt=Array.isArray(src.market)?src.market.filter(o=>o&&o.tier&&ORDER.includes(o.t)):null;
+  g=g.map(r=>r.map(t=>ORDER.includes(t)?t:null));
   const mv=o=>{const n={};for(const k in o||{}){const[r,c]=k.split(',').map(Number);n[(r+sh)+','+(c+sh)]=+o[k]||0}return n};
-  if(src.mode==='endless')return Object.assign(newEndless(g,+src.credits||0,true),{wave:Math.max(1,+src.wave||1),score:+src.score||0,seed:+src.seed||1,dmg:mv(src.dmg),free:src.free||{},mk:mv(src.mk),inv:src.inv||{},tier:mv(src.tier),tinv:src.tinv||{},sk:normSk(src.sk),sp:skMig(src),mast:src.mast||{},sl:+src.sl||0,exp:src.exp||{},perks:Array.isArray(src.perks)?src.perks:[],market:Array.isArray(src.market)?src.market:null});
-  const c2=newCampaign();return Object.assign(c2,{credits:+src.credits||0,score:+src.score||0,inv:{},level:0,grid:g,dmg:mv(src.dmg),inv:src.inv||{},tier:mv(src.tier),tinv:src.tinv||{},sk:normSk(src.sk),sp:skMig(src),sl:+src.sl||0,free:src.free||{},market:Array.isArray(src.market)?src.market:null,map:src.map&&Array.isArray(src.map.cols)&&src.map.cols.length===7?src.map:c2.map})}
+  if(src.mode==='endless')return Object.assign(newEndless(g,+src.credits||0,true),{wave:Math.max(1,+src.wave||1),score:+src.score||0,seed:+src.seed||1,dmg:mv(src.dmg),free:src.free||{},mk:mv(src.mk),inv:{},tier:mv(src.tier),tinv:tv,sk:normSk(src.sk),sp:skMig(src),mast:src.mast||{},sl:+src.sl||0,exp:src.exp||{},perks:Array.isArray(src.perks)?src.perks:[],market:mkt});
+  const c2=newCampaign();return Object.assign(c2,{credits:+src.credits||0,score:+src.score||0,inv:{},level:0,grid:g,dmg:mv(src.dmg),inv:{},tier:mv(src.tier),tinv:tv,sk:normSk(src.sk),sp:skMig(src),sl:+src.sl||0,free:src.free||{},market:mkt,map:src.map&&Array.isArray(src.map.cols)&&src.map.cols.length===7?src.map:c2.map})}
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+{const bps=lsGet('sbdBP');if(Array.isArray(bps)){let ch=0;bps.forEach(p=>{if(p&&Array.isArray(p.grid))p.grid=p.grid.map(r=>Array.isArray(r)?r.map(t=>{if(t&&!ORDER.includes(t)){ch=1;return null}return t}):r)});if(ch)lsSet('sbdBP',bps)}}
 function best(){const b=lsGet('sbdBest');return{wave:+(b&&b.wave)||0,score:+(b&&b.score)||0}}
 const META=[
   {k:'seed',n:'Seed money',d:'+30 starting credits each run',max:5,cost:[8,14,22,32,45]},
   {k:'frame',n:'Reinforced frames',d:'+4% hull on every part',max:5,cost:[10,18,28,40,55]},
   {k:'sal',n:'Salvage contracts',d:'+8% credits from every win',max:5,cost:[10,18,28,40,55]},
   {k:'deeds',n:'Dock deeds',d:'Hull expansions cost 15% less',max:3,cost:[12,24,40]},
-  {k:'proto',n:'Prototype crate',d:'Start each run with a random rare special module',max:1,cost:[35]},
+  {k:'proto',n:'Prototype crate',d:'Start each run with a random Rare part in cargo',max:1,cost:[35]},
   {k:'skill',n:'Flight school',d:'+1 pilot skill point at the start of each run',max:2,cost:[20,40]}];
 function meta(){const m=lsGet('sbdMeta')||{};const lv={seed:0,frame:0,sal:0,deeds:0,proto:0,skill:0};for(const k in lv)lv[k]=Math.min(9,+((m.lv||{})[k])||0);return{dust:+m.dust||0,lv,mtop:+m.mtop||0}}
 const PERKS={gun:{n:'Gunnery',d:'+10% weapon damage'},shd:{n:'Shield tuning',d:'+25% shield capacity'},thr:{n:'Ace pilot',d:'+6% evasion'},eng:{n:'Field engineer',d:'Dock repairs cost half, and your crew patches 40% of damage after each win'},sal:{n:'Salvager',d:'+20% credits from wins'},qm:{n:'Quartermaster',d:'Upgrades and black market prices 15% lower'},hul:{n:'Hull plating',d:'+10% hull on every part'}};
@@ -946,13 +949,13 @@ const EVENTS=[
     {h:'Pay 40 cr for repairs',d:'Fix all hull damage',f:()=>{if(S.credits<40)return 'You cannot afford it, so the tug moves on.';S.credits-=40;S.dmg={};return 'The mechanic patches every hole. Hull fully repaired.'}},
     {h:'Sell spare plating',d:'+50 cr',f:()=>{S.credits+=50;return 'You sell some spare plating for 50 cr.'}}]},
   {n:'Strange signal',d:'An encrypted pulse comes from a dead moon.',o:[
-    {h:'Investigate',d:'Rare tech or a nasty surprise',f:()=>{if(Math.random()<.5){const t=Math.random()<.5?'P':'Q';S.inv[t]=(S.inv[t]||0)+1;return `You recover a ${T[t].n.toLowerCase()}. It is in your cargo.`}addDmg(14);return 'An old defense turret wakes up and rakes your hull: 14 damage.'}},
+    {h:'Investigate',d:'Rare tech or a nasty surprise',f:()=>{if(Math.random()<.5){const id=randTier(1);addT(id);return `You recover a ${tname(id)} (${T[id[0]].n.toLowerCase()}). It is in your cargo.`}addDmg(14);return 'An old defense turret wakes up and rakes your hull: 14 damage.'}},
     {h:'Study it from orbit',d:'+1 skill point and 20 cr',f:()=>{S.credits+=20;return 'Your pilot studies the pattern, and the survey guild pays 20 cr for the coordinates.'+gainSP(1)}}]},
   {n:'Mining guild',d:'Ore haulers offer surplus armor plate.',o:[
     {h:'Buy armor (60 cr)',d:'Two free armor blocks',f:()=>{if(S.credits<60)return 'Not enough credits. The haulers shrug.';S.credits-=60;S.free.A=(S.free.A||0)+2;return 'Two armor blocks are ready to install for free.'}},
     {h:'Sell them star charts',d:'+40 cr',f:()=>{S.credits+=40;return 'They pay 40 cr for your charts.'}}]},
   {n:'Smuggler cache',d:'A sealed cache drifts near an asteroid, wired with something.',o:[
-    {h:'Crack it open',d:'Big payoff, real risk',f:()=>{const x=Math.random();if(x<.25){const t=Math.random()<.5?'D':'N';S.inv[t]=(S.inv[t]||0)+1;return `Jackpot: an epic ${T[t].n.toLowerCase()}. It is in your cargo.`}if(x<.65){S.credits+=120;return 'Inside: 120 cr in untraceable chits.'}addDmg(18);return 'A proximity mine detonates: 18 hull damage.'}},
+    {h:'Crack it open',d:'Big payoff, real risk',f:()=>{const x=Math.random();if(x<.25){const id=randTier(2);addT(id);return `Jackpot: an ${tname(id)} (${T[id[0]].n.toLowerCase()}). It is in your cargo.`}if(x<.65){S.credits+=120;return 'Inside: 120 cr in untraceable chits.'}addDmg(18);return 'A proximity mine detonates: 18 hull damage.'}},
     {h:'Leave it',d:'Not worth the risk',f:()=>'You give the cache a wide berth.'}]}];
 function genMap(seed){const R=mrng(seed),cols=[[{t:'fight',c:0,i:0,to:[]}]];
   for(let c=1;c<=5;c++){const n=2+(R()<.55?1:0),col=[];for(let i=0;i<n;i++){const x=R();col.push({t:x<.46?'fight':x<.64&&c>1?'elite':x<.86?'event':'shop',c,i,to:[]})}cols.push(col)}
@@ -973,11 +976,11 @@ function campFoe(n){const M=S.map,k=M.seed+':'+n.c+':'+n.i+':'+(n.t==='armada'?M
   if(n.t==='armada'){f=Object.assign({},FOES[3+M.arm],{armada:true,hz:M.arm?'flare':null,reward:M.arm?0:150});f.note=(M.arm?'Flagship of the armada. ':'Armada escort. Beat it and the flagship attacks straight away, with no dock in between. ')+f.note;if(M.arm)addFoeTier(f,2);f.sys="Warden's Gate";f.theme=9090+M.arm;f.mood='ember'}
   else if(n.c===0)f=Object.assign({},FOES[0],{sys:'Hearthlight',theme:1717,mood:'lantern'});
   else{const wv=[0,2,3,5,6,8][n.c]+(n.t==='elite'?3:0);f=Object.assign({},genFoe(wv,M.seed+n.c*31+n.i*7));f.hz=n.hz||null;
-    if(n.t==='elite'){f.elite=true;f.reward=Math.round(f.reward*1.6);f.note='Elite contact: tougher, pays 60% more and drops rare tech or a special module. '+f.note;addFoeTier(f,1)}
+    if(n.t==='elite'){f.elite=true;f.reward=Math.round(f.reward*1.6);f.note='Elite contact: tougher, pays 60% more and drops Rare or Epic tech. '+f.note;addFoeTier(f,1)}
     if(n.amb)f.note='Ambush! '+f.note}
   return FCACHE[k]=f}
 function addFoeTier(f,tr){const g=parse(f.g),cs=[];g.forEach((row,r)=>row.forEach((t,c)=>{if(t&&t!=='C'&&!(tr>=2&&T[t].w)&&r===OR&&!(f.tier||{})[r+','+c])cs.push([r,c])}));if(!cs.length)return;const[r,c]=cs[rint(cs.length)];f.tier=Object.assign({},f.tier,{[r+','+c]:tr});f.note=(f.note||'')+` Tiered tech: ${TIERN[tr]} ${AB[g[r][c]][tr-1].n.toLowerCase()}.`}
-function campMarket(){const used=new Set(),o=[];for(let i=0;i<20&&o.length<2;i++){const t=randSpec(.35);if(used.has(t)&&i<15)continue;used.add(t);o.push({t,price:T[t].spec==='epic'?290:160})}
+function campMarket(){const o=[];for(let i=0;i<2;i++){const tr=Math.random()<.35?2:1,id=randTier(tr);o.push({t:id[0],tier:tr,price:tPrice(id[0],tr)})}
   const n=Math.random()<.5?2:1;for(let i=0;i<n;i++){const id=randTier(1);o.push({t:id[0],tier:1,price:tPrice(id[0],1)})}return o}
 const NODEL={fight:'Hostile contact',elite:'Elite contact (risky detour)',event:'Unknown signal',shop:'Trading post',armada:'Final armada'};
 function renderMap(){const M=S.map,el=$('starmap'),rs=reach().map(n=>n.c+','+n.i),H=250,X=c=>45+c*101,Y=(n,i)=>H/2+(i-(n-1)/2)*72;let e='',nd='';
@@ -992,7 +995,7 @@ function renderMap(){const M=S.map,el=$('starmap'),rs=reach().map(n=>n.c+','+n.i
 function runEvent(n){const ev=EVENTS[n.ev||0];pickModal(ev.n,ev.d,'var(--sh)',ev.o.map(o=>({h:o.h,d:o.d,o})),x=>{const msg=x.o.f(n);save();modal(ev.n,msg,'var(--sh)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Back to dry dock';$('mb').focus()})}
 function mapClick(k){if(B)return;const[c,i]=k.split(',').map(Number),n=S.map.cols[c][i];if(!reach().includes(n)){SFX.deny();return}
   if(n.t==='event'){enterNode(n);save();SFX.select();runEvent(n)}
-  else if(n.t==='shop'){enterNode(n);S.dmg={};S.market=campMarket();save();SFX.place();modal('Trading post','The station crew patches your hull for free, and a trader has special modules and rare parts for sale. Their stock stays until you jump on.','#c77dff');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Browse the market';$('mb').focus()}
+  else if(n.t==='shop'){enterNode(n);S.dmg={};S.market=campMarket();save();SFX.place();modal('Trading post','The station crew patches your hull for free, and a trader has Rare and Epic parts for sale. Their stock stays until you jump on.','#c77dff');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Browse the market';$('mb').focus()}
   else{S.map.sel=[c,i];SFX.select();save();renderBuild();tutEvent('map')}}
 const COS={paint:{gunmetal:{n:'Gunmetal',c:0x8f9bab,a:0xffc928,cost:0},arctic:{n:'Arctic',c:0xd8e0e8,a:0x2fa8ff,cost:8},crimson:{n:'Crimson',c:0x7a2626,a:0xffd23f,cost:10},jade:{n:'Jade',c:0x4b8a73,a:0xf2f6fa,cost:10},midnight:{n:'Midnight',c:0x353f5c,a:0xff6bd5,cost:12},solar:{n:'Solar gold',c:0xb8934a,a:0x2a2f3a,cost:15},obsidian:{n:'Obsidian',c:0x24262c,a:0x6ff0ff,cost:0,mast:10},royal:{n:'Royal',c:0x3b2a6b,a:0xffc23d,cost:0,mast:20}},
   decal:{stripe:{n:'Racing stripe',cost:0},none:{n:'Clean hull',cost:4},twin:{n:'Twin stripes',cost:6},chevron:{n:'Chevrons',cost:8},checker:{n:'Checker band',cost:8},hazard:{n:'Hazard stripes',cost:10}},
@@ -1085,7 +1088,7 @@ function analyze(s){
   const pri={L:0,G:0,M:0,N:0,D:0,S:1,P:1,E:2,B:3};users.sort((a,b)=>pri[a.t]-pri[b.t]);
   let left=sup;for(const m of users){const need=-pwOf(m);demand+=need;if(left>=need){left-=need;m.on=true}else unp++}
   let thr=0,shN=0,bays=0,hp=0,max=0,dpt=0,shM=0,shRg=0,heal=0,cloak=0,star=0,aft=0,fold=0,gen=0;const weps=[];
-  each(s,m=>{max+=m.max;hp+=m.hp;if(!m.on)return;const d=T[m.t],k=K(m),tr=m.tier|0;thr+=thrOf(m);if(d.sh){shN++;let cap=8+3*k,rg=3+Math.ceil(k/2);if(tr===1){cap=Math.round(cap*1.6);rg=Math.max(1,Math.round(rg/2))}if(tr===3)cap+=30;shM+=cap;shRg+=rg}if(m.t==='B'){bays++;if(tr!==1)heal+=6+3*k;if(tr===3)gen=1}if(m.t==='R'&&tr===3)star=1;if(m.t==='E'&&tr===1)aft=1;if(m.t==='E'&&tr===3)fold=1;if(m.t==='P')cloak++;if(d.w){weps.push(m);dpt+=dptOf(m,s)}});
+  each(s,m=>{max+=m.max;hp+=m.hp;if(!m.on)return;const d=T[m.t],k=K(m),tr=m.tier|0;thr+=thrOf(m);if(d.sh){shN++;let cap=8+3*k,rg=3+Math.ceil(k/2);if(tr===1){cap=Math.round(cap*1.6);rg=Math.max(1,Math.round(rg/2))}if(tr===3)cap+=30;shM+=cap;shRg+=rg}if(m.t==='B'){bays++;if(tr!==1)heal+=6+3*k;if(tr===3)gen=1}if(m.t==='R'&&tr===3)star=1;if(m.t==='E'&&tr===1)aft=1;if(m.t==='E'&&tr===3)fold=1;if(d.w){weps.push(m);dpt+=dptOf(m,s)}});
   const ev=(mass?Math.min(45,Math.round(60*thr/mass)):0)+(s.evB||0)+(aft&&B&&B.turn<=2?20:0)+(fold?15:0);
   return {cp,con,sup,demand,unp,loose,mass,thr,ev,shN,shMax:shN||s.shB?Math.round((shM+(s.shB||0))*(s.shMul||1)):0,shRg:(shRg+(s.rgB||0))*(star?2:1),heal,rep:(3+heal)*(gen?2:1)+(s.repB||0),cloak,bays,hp,max,weps,dpt};
 }
@@ -1530,7 +1533,7 @@ let OVF=0;function loop(now){requestAnimationFrame(loop);if(document.hidden||!G3
   const V=TV&&!$('title').hidden?TV:!$('battle').hidden?BV:DV;if(!V)return;
   if(curView!==V||renderer.domElement.parentNode!==V.el){V.el.prepend(renderer.domElement);curView=V;V.w=0;if(DV)DV.ctl.enabled=V===DV}
   const w=V.el.clientWidth,h=V.el.clientHeight;if(!w||!h)return;if(w!==V.w||h!==V.h){V.w=w;V.h=h;renderer.setSize(w,h,false);V.composer.setSize(w,h);V.resize(w,h)}
-  if($('ovl').hidden&&$('codex').hidden)gqWatch(rdt,V);V.update(t,dt*TS,dt);V.composer.render()}
+  if($('ovl').hidden&&$('codex').hidden)gqWatch(rdt,V);V.update(t,dt*TS,dt);V.composer.render();if(V===BV)aimTick()}
 
 /* ======================= DRY DOCK ======================= */
 function cellHTML(m,r,c,o){
@@ -1539,7 +1542,7 @@ function cellHTML(m,r,c,o){
     inner=icon(m.t,o.flip);if(o.battle&&alive(m)){const f=m.hp/m.max;inner+=`<span class="hpb"><i class="${f<.4?'lo':''}" style="width:${f*100}%"></i></span>`}}
   if(o.tgt&&o.tgt(r,c))cls.push('tgt');
   if(o.aim&&o.aim[0]===r&&o.aim[1]===c)cls.push('aim');
-  if(m&&m.mk>1)inner+=`<span class="mk ${tierOf(m.mk)}">${MKN[m.mk]}</span>`;if(m&&T[m.t].spec)cls.push('spec');if(m&&m.tier){cls.push('t'+m.tier);inner+=`<span class="tg t${m.tier}">◆</span>`}
+  if(m&&m.mk>1)inner+=`<span class="mk ${tierOf(m.mk)}">${MKN[m.mk]}</span>`;if(m&&m.tier){cls.push('t'+m.tier);inner+=`<span class="tg t${m.tier}">◆</span>`}
   const lk=!m&&o.locked&&o.locked(r,c);if(lk)cls.push('locked');
   const lbl=lk?'Locked: expand the hull':m?`${m.tier?`${TIERN[m.tier]} ${abOf(m).n} (${T[m.t].n.toLowerCase()})`:T[m.t].n}${m.mk>1?' Mk '+MKN[m.mk]:''}${o.battle?(alive(m)?` ${m.hp} of ${m.max}`:' destroyed'):''}`:'Empty cell';
   return `<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${lbl}" title="${lbl}">${inner}</button>`;
@@ -1549,7 +1552,7 @@ function putGrid(el,s,o){const rg=o.rg||[0,ROWS-1,0,COLS-1];el.style.gridTemplat
 function renderBuild(){
   const EN=S.mode==='endless',s=playerShip(true),a=analyze(s);
   S.tier=S.tier||{};S.tinv=S.tinv||{};
-  if(tp(tool)){if(!(S.tinv[tool]>0))tool='L'}else if(tool!=='U'&&tool!=='X'&&!T[tool]||(T[tool]&&T[tool].spec&&!(S.inv[tool]>0)))tool='L';if(!EN&&tool==='U')tool='L';
+  if(tp(tool)){if(!(S.tinv[tool]>0))tool='L'}else if(tool!=='U'&&tool!=='X'&&!ORDER.includes(tool))tool='L';if(!EN&&tool==='U')tool='L';
   putGrid($('bgrid'),s,{rg:EN?[0,ROWS-1,0,COLS-1]:BASE,loose:(r,c)=>!a.con.has(r*COLS+c),locked:EN?(r,c)=>!unlocked(r,c):null,guide:S.guide});
   if(DV)DV.rebuild(s);
   const cps=S.grid.flat().filter(t=>t==='C').length;
@@ -1564,16 +1567,15 @@ function renderBuild(){
   $('warn').innerHTML=w.length?w.map(x=>`<li>${x}</li>`).join(''):'<li class="okay">Ship is flight-ready.</li>';
   {const tl=[];each(s,m=>{if(m.tier)tl.push(`<b style="color:${'#'+TCOL[m.tier].toString(16)}">${abOf(m).n}</b>`)});if(tl.length)$('warn').insertAdjacentHTML('beforeend',`<li class="tierli">Tiered tech: ${tl.join(', ')}</li>`)}
   $('launch').disabled=!ok;$('undo').disabled=!hist.length;
-  const tools=[...ORDER,...SPECS.split('').filter(t=>(S.inv[t]||0)>0),...Object.keys(S.tinv).filter(k=>S.tinv[k]>0&&tp(k)).sort((a,b)=>b[2]-a[2]||ORDER.indexOf(a[0])-ORDER.indexOf(b[0])||(+b[4]||1)-(+a[4]||1)),...(EN?['U']:[]),'X'];
+  const tools=[...ORDER,...Object.keys(S.tinv).filter(k=>S.tinv[k]>0&&tp(k)).sort((a,b)=>b[2]-a[2]||ORDER.indexOf(a[0])-ORDER.indexOf(b[0])||(+b[4]||1)-(+a[4]||1)),...(EN?['U']:[]),'X'];
   $('parts').innerHTML=tools.map(t=>{const q=tp(t),d=q?T[q.t]:T[t];let sub,cls='',th=null,name,tag='';
-    if(t==='X'){name='Scrap';sub=EN?'Base cost back; specials return to cargo':'Sell for full refund'}
+    if(t==='X'){name='Scrap';sub=EN?'Base cost back; tiered parts return to cargo':'Sell for full refund'}
     else if(t==='U'){name='Upgrade';sub='Tap a part: Mk I up to Mk V'}
     else if(q){name=AB[q.t][q.tier-1].n+mkS(q);th=thumb(q.t);sub=`<span class="free">${S.tinv[t]} in cargo</span> · ${d.n}`;cls='tier t'+q.tier;tag=`<span class="tag t${q.tier}">${TIERN[q.tier]}</span>`}
-    else{name=d.n;th=thumb(t);const fr=S.free&&S.free[t];if(d.spec)tag=`<span class="tag ${d.spec}">${d.spec}</span>`;
-      if(d.spec){sub=`<span class="free">${S.inv[t]} in cargo</span> · ${d.mass} t · ${d.hp} hp`;cls='spec '+d.spec}
-      else{sub=fr?`<span class="free">${fr} free</span> · ${d.mass} t · ${d.hp} hp`:`${d.cost} cr · ${d.mass} t · ${d.hp} hp`;if(d.cost>S.credits&&!fr)cls='poor'}}
+    else{name=d.n;th=thumb(t);const fr=S.free&&S.free[t];
+      sub=fr?`<span class="free">${fr} free</span> · ${d.mass} t · ${d.hp} hp`:`${d.cost} cr · ${d.mass} t · ${d.hp} hp`;if(d.cost>S.credits&&!fr)cls='poor'}
     return `<button class="part ${cls} ${tool===t?'on':''}" data-t="${t}">${th?`<img src="${th}" alt="">`:t!=='X'&&t!=='U'&&G3.ok?thPH(q?q.t:t)+`<span class="thfb">${icon(q?q.t:t)}</span>`:icon(q?q.t:t)}<b>${name}${tag?' '+tag:''}</b><small>${sub}</small></button>`}).join('');
-  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost). Special modules go back to your cargo, and Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back.')
+  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost). Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back.')
     :tool==='U'?`<b>Upgrade.</b> Tap a placed part to raise it one Mk, up to Mk V. Every Mk adds 25% hull, and: weapons +20% damage, shields +3 capacity, thrusters +3 thrust, reactors, cockpit and armor +1 at Mk III and Mk V, repair bays +3 repair. The price doubles each Mk${disc()<1?' (Quartermaster discount applied)':''}. Mk III and up get a teal ring in 3D, Mk V a white one. Upgrades stack with Rare, Epic and Legendary tiers.`
     :tp(tool)?(q=>`<b>${TIERN[q.tier]} ${T[q.t].n.toLowerCase()}: ${AB[q.t][q.tier-1].n}${mkS(q)}.</b> ${AB[q.t][q.tier-1].d} Also +${15*q.tier}% hull.${q.mk>1?` Keeps its Mk ${MKN[q.mk]} upgrade when installed.`:''} Scrapping it returns it to cargo with its upgrades.<br><button class="btn sellb" id="sellb" data-sell="${tool}">Sell one for ${sellP(tool)} cr</button>`)(tp(tool))
     :`<b>${T[tool].n}.</b> ${T[tool].d}`;
@@ -1629,13 +1631,13 @@ function preview(r,c){if(holoHold||B)return;const cur=S.grid[r][c],k=r+','+c,tt=
   if(tool==='U'){const lv=(S.mk[k])||1;if(lv>=5){$('holo').hidden=true;return}mk2=Object.assign({},S.mk,{[k]:lv+1});title=`Preview: ${T[cur].n} Mk ${MKN[lv+1]}`;extra=`Cost ${upCost(cur,lv)} cr`}
   else{const bt=tt?tt.t:tool;g2=clone(S.grid);ti2=Object.assign({},S.tier);delete ti2[k];if(bt==='C')g2.forEach(row=>row.forEach((t,i)=>{if(t==='C')row[i]=null}));g2[r][c]=tool==='X'?null:bt;if(tt)ti2[k]=tt.tier;mk2=Object.assign({},S.mk);delete mk2[k];if(tt&&tt.mk>1)mk2[k]=tt.mk;
     title=tool==='X'?`Preview: scrap ${T[cur].n.toLowerCase()}`:tt?`Preview: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}`:`Preview: ${T[tool].n}`;
-    if(tool!=='X')extra=tt||T[tool].spec?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
+    if(tool!=='X')extra=tt?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
   showHolo(title,pre,statsOf(playerShip(true,g2,mk2,ti2)),0,extra)}
 function place(r,c){const pre=statsOf(playerShip(true)),g0=JSON.stringify([S.grid,S.mk,S.tier]);placeCore(r,c);if(g0!==JSON.stringify([S.grid,S.mk,S.tier]))showHolo('Change applied',pre,statsOf(playerShip(true)),2600);tutEvent('place')}
 function placeCore(r,c){
   const EN=S.mode==='endless',cur=S.grid[r][c],k=r+','+c,tt=tp(tool);S.tier=S.tier||{};S.tinv=S.tinv||{};
   if(!unlocked(r,c)){SFX.deny();$('detail').innerHTML='<b>Locked.</b> Expand the hull (under the blueprint) to build here.';return}
-  const back=(t,key)=>{const tr=S.tier[key];if(tr){addT(tid(t,tr,(S.mk&&S.mk[key])||1));return 0}if(T[t].spec){S.inv[t]=(S.inv[t]||0)+1;return 0}return T[t].cost};
+  const back=(t,key)=>{const tr=S.tier[key];if(tr){addT(tid(t,tr,(S.mk&&S.mk[key])||1));return 0}return T[t].cost};
   const clr=key=>{if(S.dmg)delete S.dmg[key];if(S.mk)delete S.mk[key];delete S.tier[key]};
   const dropC=()=>S.grid.forEach((row,rr)=>row.forEach((t,i)=>{const q=rr+','+i;if(t==='C'&&q!==k){S.credits+=back('C',q);row[i]=null;clr(q)}}));
   if(tool==='U'){if(!cur)return;const lv=(S.mk&&S.mk[k])||1;
@@ -1650,12 +1652,11 @@ function placeCore(r,c){
     S.tinv[tool]--;if(!S.tinv[tool])delete S.tinv[tool];S.grid[r][c]=tt.t;clr(k);S.tier[k]=tt.tier;if(tt.mk>1){S.mk=S.mk||{};S.mk[k]=tt.mk}lastPlaced=k;SFX.place();save();renderBuild();
     $('detail').innerHTML=`<b>${TIERN[tt.tier]} ${T[tt.t].n.toLowerCase()} installed: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}.</b> ${AB[tt.t][tt.tier-1].d}`;return}
   if(cur===tool&&!S.tier[k])return;
-  const spec=T[tool].spec,fr=!spec&&S.free&&S.free[tool]>0,cost=spec||fr?0:T[tool].cost,refund=cur&&!T[cur].spec&&!S.tier[k]?T[cur].cost:0;
-  if(spec&&!(S.inv[tool]>0)){SFX.deny();return}
+  const fr=S.free&&S.free[tool]>0,cost=fr?0:T[tool].cost,refund=cur&&!S.tier[k]?T[cur].cost:0;
   if(cost>S.credits+refund){SFX.deny();$('detail').innerHTML=`<b>Not enough credits.</b> ${T[tool].n} costs ${T[tool].cost} cr. Scrap something or win a fight.`;jolt($('cr').parentNode,'shake');return}
   snap();if(cur)S.credits+=back(cur,k);
   if(tool==='C')dropC();
-  S.credits-=cost;if(fr)S.free[tool]--;if(spec)S.inv[tool]--;S.grid[r][c]=tool;clr(k);lastPlaced=k;SFX.place();save();renderBuild();
+  S.credits-=cost;if(fr)S.free[tool]--;S.grid[r][c]=tool;clr(k);lastPlaced=k;SFX.place();save();renderBuild();
 }
 function jolt(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 $('bgrid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)place(+b.dataset.r,+b.dataset.c)});
@@ -1663,7 +1664,7 @@ $('bgrid').addEventListener('pointerover',e=>{const b=e.target.closest('.cell');
 $('bgrid').addEventListener('pointerleave',()=>{if(DV)DV.hover(null);if(!holoHold)$('holo').hidden=true});
 $('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){tool=b.dataset.t;SFX.select();renderBuild();tutEvent('tool')}});
 $('undo').onclick=()=>{if(hist.length){SFX.scrap();S=hist.pop();save();renderBuild()}};
-$('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){const k=r+','+i,tr=S.tier&&S.tier[k];if(tr){addT(t+':'+tr);delete S.tier[k]}else if(T[t].spec)S.inv[t]=(S.inv[t]||0)+1;else S.credits+=T[t].cost;row[i]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
+$('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){const k=r+','+i,tr=S.tier&&S.tier[k];if(tr){addT(t+':'+tr);delete S.tier[k]}else S.credits+=T[t].cost;row[i]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
 function runDust(){const dust=(S.mode==='endless'?7+Math.max(0,S.wave-1):S.map&&S.map.at?S.map.at[0]+1:0)+Math.floor((S.score||0)/1500);if(dust){const m=meta();m.dust+=dust;lsSet('sbdMeta',m)}return dust}
 function abandonRun(){if(hasRun())stRun('Abandoned',null);hist=[];ST.dust+=runDust()||0;stSave();setBest(S.mode==='endless'?S.wave-1:0,S.score||0);S=newCampaign();tool='L';save()}
 $('newgame').onclick=()=>{if(B&&!B.over)return;abandonRun();showBuild();window.scrollTo(0,0)};
@@ -1681,8 +1682,8 @@ $('sellno').onclick=()=>{SELLQ=null;$('sellc').hidden=true;SFX.click()};
 $('sellyes').onclick=()=>{const id=SELLQ;SELLQ=null;$('sellc').hidden=true;if(id)sellT(id)};
 $('sellc').addEventListener('click',e=>{if(e.target.id==='sellc'){SELLQ=null;$('sellc').hidden=true}});
 $('market').addEventListener('click',e=>{if(e.target.closest('#mkreroll')){const c=mkrCost();if(c>S.credits||!S.market){SFX.deny();return}snap();S.credits-=c;const n=(S.mkr|0)+1;S.market=genMarket(S.mkw||S.wave);S.mkr=n;SFX.select();save();renderBuild();$('detail').innerHTML=`<b>New stock.</b> The trader digs out different crates. Next reroll costs ${mkrCost()} cr.`;return}
-  const b=e.target.closest('[data-buy]');if(!b||!S.market)return;const o=S.market[+b.dataset.buy];if(!o||o.price>S.credits){SFX.deny();return}
-  snap();S.credits-=o.price;if(o.tier){addT(o.t+':'+o.tier);tool=o.t+':'+o.tier}else{S.inv[o.t]=(S.inv[o.t]||0)+1;tool=o.t}S.market.splice(+b.dataset.buy,1);SFX.place();save();renderBuild()});
+  const b=e.target.closest('[data-buy]');if(!b||!S.market)return;const o=S.market[+b.dataset.buy];if(!o||!o.tier||o.price>S.credits){SFX.deny();return}
+  snap();S.credits-=o.price;addT(o.t+':'+o.tier);tool=o.t+':'+o.tier;S.market.splice(+b.dataset.buy,1);SFX.place();save();renderBuild()});
 $('expand').addEventListener('click',e=>{const b=e.target.closest('[data-exp]');if(!b)return;const c=expCost();if(c>S.credits){SFX.deny();return}
   snap();S.credits-=c;S.exp[b.dataset.exp]=true;SFX.launch();save();renderBuild()});
 $('fix').onclick=()=>{const d=dmgInfo(),rate=fieldRate();let pts=Math.min(d.missing,Math.floor(S.credits/rate));if(!pts){SFX.deny();return}snap();S.credits-=Math.ceil(pts*rate);
@@ -1727,7 +1728,7 @@ function renderBattle(){
   let info=`Turn <b>${B.turn}</b> · `;
   if(B.aim){const m=B.e.cells[B.aim[0]][B.aim[1]];info+=`Aiming at <b>${T[m.t].n}</b> (${m.hp}/${m.max})`}else info+='Tap the enemy ship or its plan to aim, or your guns pick an exposed part';
   if(ready.length){const ch=[...new Set(ready.map(m=>T[m.t].n.split(' ').pop()+' '+Math.round(hc(B.p,T[m.t].w,ev))+'%'))];info+=` · Hit chance: <b>${ch.join(', ')}</b>`}
-  $('tinfo').innerHTML=info;
+  $('tinfo').innerHTML=info;aimLbl();
   $('fireSub').textContent=ready.length?`${ready.length} weapon${ready.length>1?'s':''} ready`:'nothing ready';
   $('repSub').textContent=`fix ${pa.rep} damage`;
   {const av=SKB.filter(b=>bpts(b)>=2);$('acts2').hidden=!av.length;if(av.length)$('acts2').innerHTML=av.map(b=>{const a=SK[b].act,cd=(B.acd||{})[a.id]|0,armed=a.id==='oc'&&B.oc||a.id==='er'&&B.roll;
@@ -1738,11 +1739,30 @@ function renderBattle(){
 }
 function setAim(r,c){if(busy||!B||B.over)return;if(canT(B.e,r,c,B.p)){B.aim=[r,c];SFX.click();renderBattle();tutEvent('aim')}}
 $('etac').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)setAim(+b.dataset.r,+b.dataset.c)});
-{let down=null;const ar=$('arena');ar.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-  ar.addEventListener('pointerup',e=>{if(!down||!BV||!BV.ships.e||!B)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;if(dx*dx+dy*dy>64)return;
-    const rc=ar.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(v,BV.cam);
-    const hits=ray.intersectObject(BV.ships.e.inner,true).filter(h=>h.object.isMesh&&h.object!==BV.ships.e.bubble&&h.object.visible);if(!hits.length)return;
-    const[r,c]=BV.ships.e.cellAt(hits[0].point);let best=null,bd=9;each(B.e,(m,R,C)=>{if(!canT(B.e,R,C,B.p))return;const d=Math.hypot(R-r,C-c);if(d<bd){bd=d;best=[R,C]}});if(best&&bd<1.6)setAim(...best)})}
+const AIMN={};
+function scrOf(r,c){const p=ptOf('e',r,c),ar=$('arena');if(!p||!BV)return null;const v=p.clone().project(BV.cam);if(v.z>1)return null;return[(v.x+1)/2*ar.clientWidth,(1-v.y)/2*ar.clientHeight]}
+function aimPick(e){if(!BV||!BV.ships.e||!B||B.over)return null;const ar=$('arena'),rc=ar.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
+  const v=new THREE.Vector2(x/rc.width*2-1,-y/rc.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(v,BV.cam);
+  const hits=ray.intersectObject(BV.ships.e.inner,true).filter(h=>h.object.isMesh&&h.object!==BV.ships.e.bubble&&h.object.visible);
+  if(hits.length){const[r,c]=BV.ships.e.cellAt(hits[0].point);let best=null,bd=9;each(B.e,(m,R,C)=>{if(!canT(B.e,R,C,B.p))return;const d=Math.hypot(R-r,C-c);if(d<bd){bd=d;best=[R,C]}});
+    if(best&&bd<2.2){const raw=B.e.cells[r]&&B.e.cells[r][c];return{rc:best,buried:raw&&alive(raw)&&!canT(B.e,r,c,B.p)&&(best[0]!==r||best[1]!==c)?raw:null}}}
+  const tol=e.pointerType==='mouse'?24:38;let best=null,bd=tol*tol;each(B.e,(m,R,C)=>{if(!canT(B.e,R,C,B.p))return;const q=scrOf(R,C);if(!q)return;const d=(q[0]-x)**2+(q[1]-y)**2;if(d<bd){bd=d;best=[R,C]}});
+  return best?{rc:best,buried:null}:hits.length?{rc:null,onShip:true}:{rc:null}}
+{let down=null;const ar=$('arena'),cv=e=>e.target&&e.target.tagName==='CANVAS';
+  ar.addEventListener('pointerdown',e=>{down=cv(e)?[e.clientX,e.clientY]:null});
+  ar.addEventListener('pointerup',e=>{if(!down||!BV||!BV.ships.e||!B)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;if(dx*dx+dy*dy>64||busy||B.over)return;
+    const pk=aimPick(e);if(!pk)return;
+    if(pk.rc){const was=B.aim;setAim(...pk.rc);if(pk.buried){const m=B.e.cells[pk.rc[0]][pk.rc[1]];AIMN.txt=`${T[pk.buried.t].n} covered, aiming at ${T[m.t].n}`;AIMN.until=performance.now()+1800;aimLbl()}}
+    else if(!pk.onShip&&B.aim){B.aim=null;SFX.click();renderBattle()}});
+  let hq=0;ar.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!cv(e))return;if(hq)return;hq=requestAnimationFrame(()=>{hq=0;const pk=busy?null:aimPick(e);AIMN.hov=pk&&pk.rc&&!(B.aim&&B.aim[0]===pk.rc[0]&&B.aim[1]===pk.rc[1])?pk.rc:null;ar.style.cursor=AIMN.hov?'crosshair':''})});
+  ar.addEventListener('pointerleave',()=>{AIMN.hov=null;ar.style.cursor=''})}
+function aimLbl(){const el=$('aiml');if(!el||!B)return;if(!B.aim){el.textContent='';return}const m=B.e.cells[B.aim[0]][B.aim[1]];if(!m)return;
+  if(AIMN.until>performance.now()){el.textContent=AIMN.txt;clearTimeout(AIMN.tm);AIMN.tm=setTimeout(aimLbl,AIMN.until-performance.now()+20);return}
+  const pa=analyze(B.p),ev=analyze(B.e).ev+B.e.boost,rd=pa.weps.filter(ok);const hcs=rd.map(w=>Math.round(hc(B.p,T[w.t].w,ev)));
+  el.textContent=`${T[m.t].n} ${m.hp}/${m.max}${hcs.length?` · ${Math.max(...hcs)}%`:''}`}
+function aimTick(){const a=$('aimr'),h=$('aimh');if(!a)return;const on=B&&!B.over&&B.aim&&!$('battle').hidden;const q=on&&scrOf(...B.aim);
+  if(q){a.hidden=false;a.style.transform=`translate(${q[0]}px,${q[1]}px)`;const lb=$('aiml'),W=$('arena').clientWidth,w=lb.offsetWidth;const sh=Math.max(w/2+6-q[0],Math.min(0,W-w/2-6-q[0]));lb.style.transform=`translateX(calc(-50% + ${Math.round(sh)}px))`}else a.hidden=true;
+  const hq=B&&!B.over&&!busy&&AIMN.hov&&scrOf(...AIMN.hov);if(hq){h.hidden=false;h.style.transform=`translate(${hq[0]}px,${hq[1]}px)`}else h.hidden=true}
 
 function pickTarget(s,ai,A){
   const opts=[];each(s,(m,r,c)=>{if(canT(s,r,c,A))opts.push([r,c,m])});
@@ -1848,7 +1868,6 @@ async function shoot0(A,D,side,w,[r,c],o){
     if((w.t==='L'&&tr===2)||(w.t==='M'&&tr===2)){let n=0;for(const[dr,dc]of D4){if(B.over)break;if(live(r+dr,c+dc)){await hitAt(r+dr,c+dc,Math.max(1,Math.ceil(full/2)));n++}}if(n)log(w.t==='L'?`The chain laser arcs into ${n} more part${n>1?'s':''}.`:`The torpedo blast splashes ${n} more part${n>1?'s':''}.`,cls)}
     if(w.t==='G'&&tr!==2){let n=0;for(let C=c-1;C>=0&&!B.over;C--){if(!live(r,C))continue;await hitAt(r,C,Math.max(1,Math.round(full*(tr===1?.6:.5))));n++;if(tr===1)break}if(n)log(tr===1?'The slug punches through into the part behind.':`The starbreaker tears through ${n} more part${n>1?'s':''}.`,cls)}}
   if(B.over)return;
-  if(m.t==='Q'&&!B.over&&(dmg>0||hit)){const t2=pickTarget(A,0);if(t2){await wait(140);const p=G3.ok?ptOf(side,...t2):null;if(p){const p1=ptOf(ds,r,c);if(p1)explode3(p1,.3,[1,.45,.85]);floatAt(p,'reflect','dmg')}SFX.clang(side);damage(A,side,t2[0],t2[1],3+K(m),cls)}}
 }
 function targets(D,first,n,ai,A){const out=[first],seen=new Set([first+'']);for(let i=0;i<24&&out.length<n;i++){const t=pickTarget(D,i<6?ai:0,A);if(!t)break;if(seen.has(t+'')&&i<16)continue;seen.add(t+'');out.push(t)}return out}
 async function fire(A,D,side,w,aim,free){
@@ -1860,8 +1879,8 @@ async function fire(A,D,side,w,aim,free){
   return true}
 async function doAction(A,D,side,kind,aim){
   const a=analyze(A),who=side==='p'?'You':B.foe.n;
-  if(A.swarm&&!B.over){log(`${who} launches a drone swarm.`,side);for(let i=0;i<2&&!B.over;i++){const t=pickTarget(D,B.foe.ai);if(!t)break;await shoot(A,D,side,{t:'D',cd:0,ammo:0,pseudo:true},t);await wait(120)}if(B.over)return}
-  if(kind==='evade'){A.boost=25;SFX.evade(side);log(`${who} ${side==='p'?'burn':'burns'} hard: +25% evasion until the next turn.`,side);renderBattle();await wait(650);return}
+  if(A.swarm&&!B.over){log(`${who} launches a drone swarm.`,side);for(let i=0;i<2&&!B.over;i++){const t=pickTarget(D,B.foe.ai);if(!t)break;await shoot(A,D,side,{t:'d',cd:0,ammo:0,pseudo:true},t);await wait(120)}if(B.over)return}
+  if(kind==='evade'){A.boost=25;SFX.evade(side);const why=side==='e'&&B.ewhy?` (${B.ewhy})`:'';log(`${who}${why} ${side==='p'?'burn':'burns'} hard: +25% evasion until the next turn.`,side);renderBattle();await wait(650);return}
   if(kind==='repair'){
     let left=a.rep;SFX.repair();
     const dmg=[];each(A,(m,r,c)=>{if(alive(m)&&m.hp<m.max)dmg.push([m,r,c])});
@@ -1886,7 +1905,7 @@ function volleySum(h0){const v=B.vs;B.vs=null;if(!v||!v.n)return;const d=Math.ma
 function aiChoose(){
   const a=analyze(B.e),ready=a.weps.filter(ok),ratio=a.hp/a.max;
   if(a.bays&&ratio<.6&&Math.random()<.4)return{kind:'repair'};
-  if(!ready.length)return{kind:a.bays&&ratio<.9?'repair':'evade'};
+  if(!ready.length){const why=!a.weps.length?'no working weapons':a.weps.every(w=>T[w.t].w.ammo&&!(w.ammo>0))?'out of missiles':'weapons recharging';return{kind:a.bays&&ratio<.9?'repair':'evade',why}}
   return{kind:'fire',aim:pickTarget(B.p,B.foe.ai,B.e)};
 }
 async function act(kind){
@@ -1896,7 +1915,7 @@ async function act(kind){
   const after=(s,sd)=>{if(s.doomed&&!B.over){s.doomed--;if(!s.doomed){B.over=true;B.lost=B.lost||sd;log(`${sd==='p'?'Your':B.foe.n+"'s"} command bridge finally goes dark.`,sd)}}};
   B.actor='p';await doAction(B.p,B.e,'p',kind,B.aim);B.actor=null;after(B.p,'p');
   if(B.over)return end(B.lost==='e');
-  await wait(450);startTurn(B.e);await eskTurn();const k=aiChoose();
+  await wait(450);startTurn(B.e);await eskTurn();const k=aiChoose();B.ewhy=k.why;
   const vh0=analyze(B.p).hp+B.p.sh;B.vs={n:0,h:0};B.actor='e';await doAction(B.e,B.p,'e',k.kind,k.aim);volleySum(vh0);B.actor=null;after(B.e,'e');
   if(B.over)return end(B.lost==='e');
   if(B.hz){await hazardRound();if(B.over)return end(B.lost==='e')}
@@ -1929,7 +1948,7 @@ async function end(win,fled){
   if(win){const n=selNode(),rw=Math.round(f.reward*credMul()),jb=Math.max(0,12-B.turn)*15,pts=100*((n?n.c:6)+1)+jb+(f.elite?300:0)+(f.armada?1000:0);S.credits+=rw;S.score=(S.score||0)+pts;const ptx=` +${pts} pts.`;
     if(f.armada&&S.map.arm===0){S.map.arm=1;patchDmg(.5);t='Escort destroyed';p=`The ${f.n} breaks apart. +${rw} cr.${ptx}${gainSP(1)} The armada flagship, the ${FOES[4].n}, moves in. There is no time to dock: your crew patches half the damage on the fly.`;btn='Engage the flagship';nextLaunch=true}
     else if(f.armada){const m=meta();m.dust+=15;lsSet('sbdMeta',m);t='Armada defeated';const ep=randTier(2);addT(ep);p=`The ${f.n} is drifting wreckage and the sector is yours.${ptx} +15 stardust for the Stardust lab. Armada spoils: an ${tname(ep)} (${T[ep[0]].n.toLowerCase()}) is in your cargo. Your run keeps going: ship, cargo, credits, skills and score carry straight on into endless waves, with a new system and a tougher ship every wave and a boss every 10th.`;btn='Into endless waves';const inv=S.inv,ti=S.tier,tv=S.tinv,sk0=S.sk,sp0=S.sp,sc0=S.score;S=newEndless(S.grid,S.credits,true);S.score=sc0;S.inv=Object.assign(S.inv,inv);S.tier=ti||{};S.tinv=tv||{};S.sk=normSk(sk0);S.sp=Math.max(S.sp,sp0||0);hist=[]}
-    else{if(n)enterNode(n);patchDmg(.5);let drop='';if(f.elite){const spx='';if(Math.random()<.6){const id=randTier(1);addT(id);drop=` Elite salvage: a ${tname(id)} (${T[id[0]].n.toLowerCase()}) is in your cargo.`}else{const sp=randSpec(.35);S.inv[sp]=(S.inv[sp]||0)+1;drop=` Elite salvage: a ${T[sp].n.toLowerCase()} (${T[sp].spec}) is in your cargo.`}drop+=spx}
+    else{if(n)enterNode(n);patchDmg(.5);let drop='';if(f.elite){const spx='';{const id=randTier(Math.random()<.14?2:1);addT(id);drop=` Elite salvage: ${/^[aeiou]/.test(tname(id))?'an':'a'} ${tname(id)} (${T[id[0]].n.toLowerCase()}) is in your cargo.`}drop+=spx}
       t='Contact destroyed';p=`The ${f.n} breaks apart after ${B.turn} turns. +${rw} cr.${ptx} Your crew patched half the damage.${drop} Pick your next jump on the star map.`}}
   else return runOver(fled);
   save();modal(t,p,win?'var(--sel)':'var(--foe)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent=btn;$('mb').focus();
@@ -1942,8 +1961,7 @@ function pickModal(title,text,col,opts,onPick){modal(title,text,col);$('mb').hid
   $('mopts').innerHTML=opts.map((o,i)=>`<button class="btn" data-i="${i}">${o.h}<small>${o.d}</small></button>`).join('');
   $('mopts').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mopts').onclick=null;$('mopts').hidden=true;$('mb').hidden=false;SFX.place();onPick(opts[+b.dataset.i])};
   $('mopts').querySelector('button').focus()}
-function randSpec(epic){const ep=Math.random()<epic;return ep?(Math.random()<.5?'D':'N'):(Math.random()<.5?'P':'Q')}
-function genMarket(wv){S.mkr=0;S.mkw=wv;const used=new Set(),o=[];for(let i=0;i<20&&o.length<2;i++){const t=randSpec(.4);if(used.has(t)&&i<15)continue;used.add(t);o.push({t,price:Math.round(((T[t].spec==='epic'?420:240)+wv*6)*disc())})}
+function genMarket(wv){S.mkr=0;S.mkw=wv;const o=[];for(let i=0;i<2;i++){const tr=Math.random()<.4?2:1,id=randTier(tr);o.push({t:id[0],tier:tr,price:tPrice(id[0],tr,wv)})}
   const n=wv>=15?2:1;for(let i=0;i<n;i++){const tr=wv>=30&&i===0&&Math.random()<.3?3:wv>=15&&Math.random()<.45?2:1,id=randTier(tr);o.push({t:id[0],tier:tr,price:tPrice(id[0],tr,wv)})}return o}
 function runOver(fled){cxUnlock('w:stardust');SFX.hum(false);SFX.music('over',0);annReset();const EN=S.mode==='endless',f=B.foe,sn=!EN&&selNode(),jump=sn?sn.c+1:S.map&&S.map.at?S.map.at[0]+2:1,prog=EN?`endless wave ${S.wave}`:`campaign jump ${Math.min(7,jump)} of 7`;
   stRun(fled?'Retreated':'Destroyed',B.foe);const old=best(),bb=setBest(EN?S.wave-1:0,S.score||0),rec=(S.score||0)>0&&(S.score||0)>old.score,dust=runDust(),m=meta();ST.dust+=dust;stSave();achCheck();
@@ -1963,13 +1981,13 @@ function endEndless(win,fled){
   S.dmg={};each(B.p,(m,r,c)=>{const lost=m.max-m.hp-Math.ceil(m.max*patch);if(lost>0)S.dmg[r+','+c]=lost});
   S.wave++;hist=[];setBest(wv,S.score);const mkt=wv%5===0;if(mkt)S.market=genMarket(wv);save();
   const d=dmgInfo(),cr=Math.round((60+wv*15)*(.8+Math.random()*.5)),pool='GSMRABL',pt=pool[Math.floor(Math.random()*pool.length)],n=T[pt].cost>=45?1:2;
-  const roll=Math.random(),sp=f.boss||roll<.12?randSpec(f.boss?.5:.2):null;
-  const tid=f.boss?randTier(wv>=25&&Math.random()<(wv>=30?.5:.35)?3:2):!sp&&roll<.24?randTier(1):null,tq=tp(tid);
+  const roll=Math.random();
+  const tid=f.boss?randTier(wv>=25&&Math.random()<(wv>=30?.5:.35)?3:2):roll<.03?randTier(2):roll<.3?randTier(1):null,tq=tp(tid);
   const tOpt=tq?{k:'tier',h:`${f.boss?'Boss drop':'Lucky find'}: ${TIERN[tq.tier]} ${T[tq.t].n.toLowerCase()}`,d:`${AB[tq.t][tq.tier-1].n}: ${AB[tq.t][tq.tier-1].d}`}:null;
   const opts=[{k:'cr',h:'Credit cache',d:`+${cr} cr`},{k:'fix',h:'Field repair',d:d.missing?`Fix all ${d.missing} points of hull damage (hull at ${Math.round(100*d.hp/d.max)}%)`:'Hull is already sound. Adds 25 cr instead.'},
-    sp?{k:'spec',h:`${f.boss?'Boss drop':'Lucky find'}: ${T[sp].n} (${T[sp].spec})`,d:T[sp].d.replace(/^Special\. /,'')}:tOpt&&!f.boss?tOpt:{k:'part',h:`Salvaged ${T[pt].n.toLowerCase()}${n>1?' x2':''}`,d:`Install ${n>1?'them':'it'} for free (worth ${T[pt].cost*n} cr)`}];if(f.boss&&tOpt)opts.push(tOpt);
+    tOpt&&!f.boss?tOpt:{k:'part',h:`Salvaged ${T[pt].n.toLowerCase()}${n>1?' x2':''}`,d:`Install ${n>1?'them':'it'} for free (worth ${T[pt].cost*n} cr)`}];if(f.boss&&tOpt)opts.push(tOpt);
   pickModal(f.boss?'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} breaks apart. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''}${spMsg} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
-    if(o.k==='cr')S.credits+=cr;else if(o.k==='fix'){if(d.missing)S.dmg={};else S.credits+=25}else if(o.k==='spec'){S.inv[sp]=(S.inv[sp]||0)+1;tool=sp}else if(o.k==='tier'){addT(tid);tool=tid}else{S.free[pt]=(S.free[pt]||0)+n;tool=pt}
+    if(o.k==='cr')S.credits+=cr;else if(o.k==='fix'){if(d.missing)S.dmg={};else S.credits+=25}else if(o.k==='tier'){addT(tid);tool=tid}else{S.free[pt]=(S.free[pt]||0)+n;tool=pt}
     save();
     finishWin()});
 }
@@ -2070,7 +2088,7 @@ const CXW=[['lantern','The Lantern','A blue giant at the heart of the Reach, bur
   ['dock','Hearthlight Dock','Your salvage dock. Half of it is held together with cable ties and stubbornness. The other half is the best ship-building cradle left in the Reach.'],
   ['warden','The Warden Frigate','Flagship of the Iron Concord armada: a cathedral of rebuilt hull plating, rails and missile racks. Its captain, Warden Oriel Thane, has never lost a ship-to-ship duel. Until now, maybe.'],
   ['stardust','Stardust','Exotic particles shed by the dying Lantern. Engineers in the Reach refine it into permanent upgrades, and every run you survive leaves a little more of it on your hull.']];
-const CXP={C:'Every ship is built around one. Lose it and the fight is over. Reach pilots hang a charm from the canopy; Concord pilots are forbidden to.',H:'Cheap plating that holds the ship together and keeps the shots off the good stuff. Salvagers call it "meat".',A:'Thick ablative blocks cut from ore-hauler hulls. Every hit loses some of its bite on the way in.',R:'Fusion bottles that power everything. Keep them deep inside the hull: when one goes, it takes its neighbours with it.',E:'Engines that make a ship lighter on its feet. More thrust means more shots sail past.',L:'The workhorse of the Reach: cheap, accurate and quick to cycle. Every salvager learns to fight with lasers first.',G:'Magnetic slug throwers that punch through armor. Slow to recharge and very hard to stop.',M:'Racks of guided warheads that slip under shields. Once a rack is empty it is dead weight.',S:'Projects a bubble that soaks damage and recharges every turn. Aurora storms play havoc with the emitters.',B:'Nanite foundries and patch drones that rebuild the ship mid-fight.',P:'Experimental phase tech traded by the Gleam Syndicate. The first hits pass straight through the ship as if it were not there.',Q:'Spined, charged plating from Concord boarding craft. It shrugs off a little damage and throws some back.',D:'A launch rack for small hunter drones that dive under shields. Ashfang crews paint teeth on theirs.',N:'A spinal lance salvaged from a Choir warship. It charges slowly and hits like a dying star.'};
+const CXP={C:'Every ship is built around one. Lose it and the fight is over. Reach pilots hang a charm from the canopy; Concord pilots are forbidden to.',H:'Cheap plating that holds the ship together and keeps the shots off the good stuff. Salvagers call it "meat".',A:'Thick ablative blocks cut from ore-hauler hulls. Every hit loses some of its bite on the way in.',R:'Fusion bottles that power everything. Keep them deep inside the hull: when one goes, it takes its neighbours with it.',E:'Engines that make a ship lighter on its feet. More thrust means more shots sail past.',L:'The workhorse of the Reach: cheap, accurate and quick to cycle. Every salvager learns to fight with lasers first.',G:'Magnetic slug throwers that punch through armor. Slow to recharge and very hard to stop.',M:'Racks of guided warheads that slip under shields. Once a rack is empty it is dead weight.',S:'Projects a bubble that soaks damage and recharges every turn. Aurora storms play havoc with the emitters.',B:'Nanite foundries and patch drones that rebuild the ship mid-fight.'};
 const CXH={asteroids:'Asteroid fields give both ships cover, but stray rocks slam into exposed parts every turn. Ashfang raiders love an ambush in the rocks.',ion:'Ion storms crawl with lightning that jams weapons for a turn at a time. The Choir calls them the Lantern\'s voice.',flare:'The Lantern is unstable. Every few turns a solar flare sears every exposed part on both ships, so hide behind shields when the warning comes.',nebula:'Dust nebulas cut visibility to almost nothing. Shots go astray, and nobody can be sure what they are aiming at.'};
 const CXCATS=[['world','World'],['fac','Factions'],['sys','Systems'],['cap','Captains'],['esk','Captain skills'],['part','Ship parts'],['hz','Hazards']];
 function cxAll(){const o=[];CXW.forEach(([k,t,d])=>o.push({k:'w:'+k,cat:'world',t,d}));
@@ -2126,7 +2144,7 @@ $('cxt').onclick=()=>{const k=$('cxt').dataset.k;$('cxt').classList.remove('on')
 const ST=(()=>{const d={runs:0,wins:0,bosses:0,armadas:0,escorts:0,elites:0,best:0,maxWave:0,maxJump:0,dmg:0,taken:0,parts:0,reactors:0,crits:0,maxHit:0,cr:0,dust:0,flawless:0,quick:0,sl:0,actives:0,maxParts:0,leg:0,mk5:0,maxSh:0,glass:0,bp:0,special:0,time:0,hist:[],bestRun:null};return Object.assign(d,lsGet('sbdStats')||{})})();
 function stSave(){ST.best=Math.max(ST.best,S.score||0);lsSet('sbdStats',ST)}
 setInterval(()=>{if(!document.hidden){ST.time+=15;if(ST.time%60===0)stSave()}},15000);
-function stLaunch(){let n=0,sh=0;each(B.p,m=>{n++;if(m.t==='S')sh++;if(m.tier===3)ST.leg=1;if((m.mk||1)>=5)ST.mk5=1;if(T[m.t].spec)ST.special=1});ST.maxParts=Math.max(ST.maxParts,n);ST.maxSh=Math.max(ST.maxSh,sh);stSave();achCheck()}
+function stLaunch(){let n=0,sh=0;each(B.p,m=>{n++;if(m.t==='S')sh++;if(m.tier===3)ST.leg=1;if((m.mk||1)>=5)ST.mk5=1;if(m.tier>=2)ST.special=1});ST.maxParts=Math.max(ST.maxParts,n);ST.maxSh=Math.max(ST.maxSh,sh);stSave();achCheck()}
 function stEnd(win,f){if(!win)return;ST.wins++;if(!B.tk)ST.flawless++;if(B.turn<=2)ST.quick++;if(f.elite)ST.elites++;if(f.boss)ST.bosses++;if(f.armada){if(f.n==='Warden Frigate')ST.armadas++;else ST.escorts++}
   let w=0,a=0;each(B.p,m=>{if(T[m.t].w)w++;if(m.t==='A')a++});if(w>=6&&!a)ST.glass++;ST.cr+=Math.round((f.reward||0)*credMul());
   if(S.mode==='endless')ST.maxWave=Math.max(ST.maxWave,f.wave||0);else{const n=selNode();if(n)ST.maxJump=Math.max(ST.maxJump,n.c+1)}
@@ -2149,7 +2167,7 @@ const ACH=[
  ['build','b20','Big build','Launch a ship with 20 or more parts',()=>ST.maxParts,20],['build','b30','Capital ship','Launch a ship with 30 or more parts',()=>ST.maxParts,30],
  ['build','leg','Legendary','Launch with a legendary part',()=>ST.leg,1],['build','mk5','Maxed out','Launch with a Mk V part',()=>ST.mk5,1],['build','sh3','Bubble wrap','Launch with 3 or more shield emitters',()=>ST.maxSh,3],
  ['build','glass','Glass cannon','Win with 6 or more weapons and no armor blocks',()=>ST.glass,1],['build','bp','Blueprint','Save a design in the hangar',()=>ST.bp,1],
- ['coll','spec','Exotic tech','Launch with a special part',()=>ST.special,1],['coll','allp','Full catalogue','Discover all 14 ship parts in the codex',()=>Object.keys(CXP).filter(t=>cx().u['p:'+t]).length,14],
+ ['coll','spec','Exotic tech','Launch with an Epic or Legendary part',()=>ST.special,1],['coll','allp','Full catalogue','Discover all 10 ship parts in the codex',()=>Object.keys(CXP).filter(t=>cx().u['p:'+t]).length,10],
  ['coll','dust','Stardust collector','Earn 100 stardust',()=>ST.dust,100],['coll','lab','Lab rat','Buy a stardust lab upgrade',()=>Object.values(meta().lv).some(v=>v>0)?1:0,1],['coll','cr','Deep pockets','Earn 10,000 credits from fights',()=>ST.cr,10000],
  ['lore','cx10','Archivist','Discover 10 codex entries',()=>Object.keys(cx().u).length,10],['lore','cx30','Historian','Discover 30 codex entries',()=>Object.keys(cx().u).length,30],
  ['lore','fac','Know your enemy','Meet all four enemy factions',()=>['concord','ashfang','gleam','choir'].filter(k=>cx().u['f:'+k]).length,4],
@@ -2188,7 +2206,7 @@ function renderOvl(){const D=OVDEF[OVK];if(!D)return;$('ovt').textContent=D.t;$(
   else if(OVK==='rec'&&OVT==='runs'){const runRow=(r,best)=>{const F=r.cap&&FACS[r.cap.fac];return`<div class="run ${best?'best':''}">${thImg(r,best?400:240,best?250:150)}<div><b>${best?'Best run · ':''}${r.lab}</b><small>${r.cause==='Abandoned'?'Abandoned the run':r.cause==='Retreated'?`Retreated from the ${r.foe}`:`Destroyed by ${r.cap?r.cap.full+(F?', '+F.n:''):'the '+r.foe}`}</small><small>${r.parts} parts · hull ${r.hull} · ${r.dpt} dmg/turn · ${ago(r.t)}</small></div><div class="sc">${fmt(r.score)}<small>pts</small></div></div>`};
     h=ST.bestRun?`<h4>Best run's ship</h4>${runRow(ST.bestRun,1)}`:'';h+=`<h4>Last ${ST.hist.length} runs</h4>`+(ST.hist.length?`<div class="runs">${ST.hist.map(r=>runRow(r)).join('')}</div>`:'<p class="hint">No finished runs yet. They will show up here.</p>')}
   else if(OVK==='hangar'){const bps=lsGet('sbdBP')||[],inB=!!(B&&!B.over);$('ovs').textContent=`${bps.length} of 12 slots`;
-    h=`<p class="hgmsg">${HGMSG||'Save the design on your blueprint. <b>Build</b> adds the parts you can afford into empty squares (cockpit and existing parts stay put, specials need to be in cargo). <b>Guide</b> shows the design as faint outlines on your blueprint so you can build it up over the run.'}</p>
+    h=`<p class="hgmsg">${HGMSG||'Save the design on your blueprint. <b>Build</b> adds the parts you can afford into empty squares (cockpit and existing parts stay put). <b>Guide</b> shows the design as faint outlines on your blueprint so you can build it up over the run.'}</p>
       <div class="hgsave"><input id="bpn" maxlength="28" placeholder="Name this design" value="${esc(defName())}" aria-label="Design name"><button id="bpsave" class="btn go" style="flex:0 0 auto" ${bps.length>=12||inB?'disabled':''}>Save current design</button>${S.guide?'<button id="bpgoff" class="btn" style="flex:0 0 auto">Hide guide</button>':''}</div>
       <div class="bps">${bps.map((p,i)=>`<div class="bp ${S.guideId===p.id?'gd':''}">${thImg(p,480,240)}<b>${esc(p.name)}</b><small>${p.parts} parts · ${p.cost} cr of standard parts · saved ${ago(p.t)}</small><div class="row"><button class="btn" data-a="build" data-i="${i}" ${inB?'disabled':''}>Build</button><button class="btn" data-a="guide" data-i="${i}">${S.guideId===p.id?'Guide on':'Guide'}</button><button class="btn" data-a="ren" data-i="${i}">Rename</button><button class="btn" data-a="del" data-i="${i}">Delete</button></div></div>`).join('')||'<p class="hint">No saved designs yet.</p>'}</div>`}
   else if(OVK==='gset'&&OVT==='gfx'){h=`<div class="sets"><h4>Graphics quality</h4><div class="seg" id="gqseg">${['auto','low','med','high'].map(q=>`<button data-q="${q}" class="${(q==='auto'?GQA:!GQA&&GQ===q)?'on':''}">${q==='med'?'Medium':q[0].toUpperCase()+q.slice(1)}</button>`).join('')}</div>${GQA?`<p class="note">Auto picked <b>${GQ==='med'?'Medium':GQ[0].toUpperCase()+GQ.slice(1)}</b> for this device, and steps down if the frame rate drops.</p>`:''}
@@ -2202,7 +2220,7 @@ function renderOvl(){const D=OVDEF[OVK];if(!D)return;$('ovt').textContent=D.t;$(
   b.innerHTML=h;wireOvl()}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function defName(){const f=(capOf(curFoe()||{n:'x'})||{}).title;let n=0;each(mkShip(S.grid),()=>n++);return `Design ${((lsGet('sbdBP')||[]).length+1)} · ${n} parts`}
-function bpCost(g){let c=0,n=0;g.forEach(r=>r.forEach(t=>{if(t){n++;if(!T[t].spec&&t!=='C')c+=T[t].cost}}));return[c,n]}
+function bpCost(g){let c=0,n=0;g.forEach(r=>r.forEach(t=>{if(t){n++;if(T[t]&&t!=='C')c+=T[t].cost}}));return[c,n]}
 function wireOvl(){const b=$('ovb');
   if(OVK==='hangar'){const sv=$('bpsave');if(sv)sv.onclick=()=>{const bps=lsGet('sbdBP')||[];const[c,n]=bpCost(S.grid);bps.unshift({id:Date.now(),name:($('bpn').value||'Untitled').slice(0,28),grid:clone(S.grid),parts:n,cost:c,t:Date.now()});lsSet('sbdBP',bps.slice(0,12));ST.bp=1;stSave();achCheck();SFX.place();HGMSG='<b>Design saved.</b>';renderOvl()};
     const go=$('bpgoff');if(go)go.onclick=()=>{S.guide=null;S.guideId=null;save();renderBuild();HGMSG='Guide hidden.';renderOvl()};
@@ -2220,14 +2238,14 @@ function wireOvl(){const b=$('ovb');
     const cb=$('cbtg');if(cb)cb.onclick=()=>{try{localStorage.setItem('sbdCB',cbOn()?'0':'1')}catch(e){}cbApply();if(B)renderBattle();else renderBuild();renderOvl()};
     b.querySelectorAll('.krow button').forEach(x=>x.onclick=()=>{KCAP=x.dataset.k;renderOvl()});
     const kr=$('kreset');if(kr)kr.onclick=()=>{KB=Object.assign({},KDEF);lsSet('sbdKeys',KB);renderOvl()}}}
-function bpBuild(p){if(B&&!B.over)return'Finish the fight first.';const h0=hist.length,t0=tool,pl=SFX.place,sp=SFX.spark;snap();SFX.place=()=>{};SFX.spark=()=>{};let placed=0,poor=0,spec=0,lock=0,occ=0;
+function bpBuild(p){if(B&&!B.over)return'Finish the fight first.';const h0=hist.length,t0=tool,pl=SFX.place,sp=SFX.spark;snap();SFX.place=()=>{};SFX.spark=()=>{};let placed=0,poor=0,lock=0,occ=0;
   try{const want=[];p.grid.forEach((row,r)=>row.forEach((t,c)=>{if(t&&t!=='C'){if(S.grid[r][c]&&S.grid[r][c]!==t)occ++;else if(!S.grid[r][c])want.push([r,c,t])}}));
     let left=want.slice(),prog=true;while(left.length&&prog){prog=false;const nxt=[];for(const[r,c,t]of left){const adj=D4.some(([dr,dc])=>S.grid[r+dr]&&S.grid[r+dr][c+dc]);if(!adj){nxt.push([r,c,t]);continue}
-        if(!unlocked(r,c)){lock++;continue}if(T[t].spec&&!(S.inv[t]>0)){spec++;continue}if(!T[t].spec&&!(S.free&&S.free[t]>0)&&T[t].cost>S.credits){poor++;continue}
+        if(!unlocked(r,c)){lock++;continue}if(!(S.free&&S.free[t]>0)&&T[t].cost>S.credits){poor++;continue}
         tool=t;const cr0=S.credits;placeCore(r,c);hist.length=Math.min(hist.length,h0+1);if(S.grid[r][c]===t){placed++;prog=true}}left=nxt}
     lock+=left.filter(([r,c])=>!unlocked(r,c)).length}finally{SFX.place=pl;SFX.spark=sp;tool=t0;hist.length=Math.min(hist.length,h0+1)}
   save();renderBuild();if(placed)SFX.place();else SFX.deny();
-  const miss=[];if(poor)miss.push(`${poor} you can't afford yet`);if(spec)miss.push(`${spec} special part${spec>1?'s':''} not in cargo`);if(lock)miss.push(`${lock} on locked squares`);if(occ)miss.push(`${occ} squares already hold a different part`);
+  const miss=[];if(poor)miss.push(`${poor} you can't afford yet`);if(lock)miss.push(`${lock} on locked squares`);if(occ)miss.push(`${occ} squares already hold a different part`);
   if(!S.guide||S.guideId!==p.id){S.guide=clone(p.grid);S.guideId=p.id;save();renderBuild()}
   return`<b>${placed?`Built ${placed} part${placed>1?'s':''} from ${esc(p.name)}.`:'Nothing new could be built.'}</b>${miss.length?' Skipped: '+miss.join(', ')+'.':''} The guide is on so you can finish it later. Undo reverts the whole build.`}
 $('hangarb').onclick=()=>openOvl('hangar');

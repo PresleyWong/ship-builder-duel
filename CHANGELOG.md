@@ -10,6 +10,20 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
+### Removed
+- **Special parts:** the Phase cloak, Reactive hull, Drone bay and Nova lance are gone. Every part is now
+  Common, Rare, Epic or Legendary. Events, elite and boss loot, trading posts, black markets and the
+  Prototype crate now give Rare or Epic tiered parts instead. Old saves turn any special on your ship or
+  in cargo into a random tiered part of the same rarity (Rare for cloak and reactive hull, Epic for drone
+  bay and nova lance), and hangar designs drop those squares.
+
+### Changed
+- The **Exotic tech** achievement now asks you to launch with an Epic or Legendary part.
+- When an enemy evades because it cannot fire, the battle log now says why
+  (weapons recharging, out of missiles, or no working weapons).
+
 ## [1.4.0] - 2026-12-09
 
 ### Added
@@ -27,6 +41,10 @@ and the game uses [Semantic Versioning](https://semver.org/):
   and a Sound button is available mid-battle. Ship AI callouts and Codex and achievement toasts move clear of the health bars.
 - **Enemy volleys are easier to follow:** after every enemy turn the battle log adds one highlighted line, such as
   "Enemy volley: 5/7 hit, 34 damage." On phones it is the line the one-line log shows. Enemy firepower is unchanged.
+- **Aim on the 3D ship:** tapping a part of the enemy's 3D model now shows a pulsing target marker on it, with a label
+  giving the part, its health and your best hit chance. Taps are more forgiving on phones, tapping a buried part explains
+  which exposed part you are aiming at instead, and tapping empty space clears the aim. On desktop, hovering shows which
+  part a click would pick. The Plans view still works and stays in sync.
 
 ## [1.3.0] - 2026-12-08
 
@@ -146,7 +164,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.1.0...v1.2.0
