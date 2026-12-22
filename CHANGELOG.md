@@ -20,6 +20,7 @@ and the game uses [Semantic Versioning](https://semver.org/):
   Decals run along the flanks, nose, wings and fins.
 - **Softer glow on rare tech:** the halo on Rare, Epic and Legendary parts is smaller and dimmer, so it no longer hides
   the parts around it.
+- **New app icons and share image:** they now show the redesigned ships.
 
 ## [1.5.0] - 2026-12-10
 

@@ -1218,7 +1218,7 @@ function hullRing(x,z,sg,h,k,y){const f=Math.max(.15,Math.min(1,k));return[[x,y+
 function foil(top,edgeP,O,S,N,root,tip,t0,t1,dec){
   const pt=(s,c,k)=>{const a=root[0]+(tip[0]-root[0])*s,b=root[1]+(tip[1]-root[1])*s,t=(t0+(t1-t0)*s)*(c<.62?c/.62*.85+.15:(1-c)/.38)*k;return[O[0]+a+(b-a)*c+S[0]*s+N[0]*t,O[1]+S[1]*s+N[1]*t,O[2]+S[2]*s+N[2]*t]};
   for(const k of[1,-1]){const o=[N[0]*k,N[1]*k,N[2]*k];
-    top.quad(pt(0,.16,k),pt(1,.16,k),pt(1,.62,k),pt(0,.62,k),o);edgeP.quad(pt(0,0,k),pt(1,0,k),pt(1,.14,k),pt(0,.14,k),o);edgeP.quad(pt(0,.62,k),pt(1,.62,k),pt(1,1,k),pt(0,1,k),o);
+    top.quad(pt(0,.16,k),pt(1,.16,k),pt(1,.62,k),pt(0,.62,k),o);edgeP.quad(pt(0,0,k),pt(1,0,k),pt(1,.16,k),pt(0,.16,k),o);edgeP.quad(pt(0,.62,k),pt(1,.62,k),pt(1,1,k),pt(0,1,k),o);
     if(dec){const e=[N[0]*k*.006,N[1]*k*.006,N[2]*k*.006],q=(s,c)=>pt(s,c,k).map((v,i)=>v+e[i]);dec.quad(q(.6,.16),q(.6,.62),q(.84,.62),q(.84,.16),o,[[0,0],[.5,0],[.5,1],[0,1]])}}
   edgeP.quad(pt(1,0,1),pt(1,1,1),pt(1,1,-1),pt(1,0,-1),S);edgeP.quad(pt(0,0,1),pt(1,0,1),pt(1,0,-1),pt(0,0,-1),[-1,0,0]);return pt}
 function hullGeo(s,plan,side){
