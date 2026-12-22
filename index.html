@@ -1331,9 +1331,9 @@ function makeShip3D(s,side,opts){
     g.position.set(x,m.t==='E'&&back?ey:y,z);
     BUILD[m.t](g,M,m,o);inner.add(g);
     if(m.mk>=3){GEO.mkRing=GEO.mkRing||new THREE.TorusGeometry(.4,.022,6,40);const rg=mesh(GEO.mkRing,m.mk>=5?MAT.mkW:MAT.blueR,0,.02,0,g);rg.rotation.x=Math.PI/2}
-    if(m.tier){const tr=m.tier;if(!MAT['gem'+tr]){MAT['gem'+tr]=new THREE.MeshBasicMaterial({color:new THREE.Color(TCOL[tr]).multiplyScalar(1.8)});MAT['gsp'+tr]=new THREE.SpriteMaterial({map:TEX.glow,color:TCOL[tr],blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9});
+    if(m.tier){const tr=m.tier;if(!MAT['gem'+tr]){MAT['gem'+tr]=new THREE.MeshBasicMaterial({color:new THREE.Color(TCOL[tr]).multiplyScalar(1.8)});MAT['gsp'+tr]=new THREE.SpriteMaterial({map:TEX.glow,color:TCOL[tr],blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.2+.05*tr});
         GEO.gem=GEO.gem||new THREE.OctahedronGeometry(.11,0);GEO.tRing=GEO.tRing||new THREE.RingGeometry(.45,.52,40)}
-      const gm=mesh(GEO.gem,MAT['gem'+tr],0,.8,0,g);gm.scale.y=1.5;const sp=new THREE.Sprite(MAT['gsp'+tr]);sp.scale.setScalar(.7+.18*tr);sp.position.y=.8;g.add(sp);
+      const gm=mesh(GEO.gem,MAT['gem'+tr],0,.8,0,g);gm.scale.y=1.5;const sp=new THREE.Sprite(MAT['gsp'+tr]);sp.scale.setScalar(.44+.06*tr);sp.position.y=.8;g.add(sp);
       const tg=mesh(GEO.tRing,MAT['gem'+tr],0,.035,0,g);tg.rotation.x=-Math.PI/2;S3.gems.push({gm,sp,ph:r*1.3+c})}
     const anchor=new THREE.Object3D();anchor.position.set(x,m.t==='E'&&back?ey:y+.15,z);inner.add(anchor);
     S3.mods[r+','+c]={g,m,anchor,y,dead:false}});

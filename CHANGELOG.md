@@ -18,6 +18,8 @@ and the game uses [Semantic Versioning](https://semver.org/):
   Medium uses lighter settings, and Low turns shadows and edge smoothing off.
 - **Paint jobs show their true colour:** hulls now match the swatch in the lab instead of looking paler.
   Decals run along the flanks, nose, wings and fins.
+- **Softer glow on rare tech:** the halo on Rare, Epic and Legendary parts is smaller and dimmer, so it no longer hides
+  the parts around it.
 
 ## [1.5.0] - 2026-12-10
 
