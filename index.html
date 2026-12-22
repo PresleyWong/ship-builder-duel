@@ -1337,9 +1337,15 @@ const BUILD={
     mesh(part('B5',p=>p.box(.08,.38,.02,.07,.07,.07)),M.accent,0,0,0,g);o.blink.push(mesh(GEO.nav,MAT.green,.33,.12,-.33,g))}
 };
 
+/* tier frame on the tile edge: two lit corners for Rare, four for Epic, the whole edge for Legendary */
+const FRM=.465;
+function tierFrame(tr,at){const p=new Poly(at),a=FRM-.03,b=FRM+.03,arm=.3,bar=(x0,x1,z0,z1)=>p.frus(x0,x1,z0,z1,-.03,.05,.008);
+  if(tr===3){for(const s of[-1,1]){bar(-b,b,s>0?a:-b,s>0?b:-a);bar(s>0?a:-b,s>0?b:-a,-a,a)}return p}
+  for(const[i,j]of tr===2?[[1,1],[-1,-1],[1,-1],[-1,1]]:[[1,1],[-1,-1]]){bar(i>0?b-arm:-b,i>0?b:arm-b,j>0?a:-b,j>0?b:-a);bar(i>0?a:-b,i>0?b:-a,j>0?b-arm:-a,j>0?a:arm-b)}
+  return p}
 function makeShip3D(s,side,opts){
   opts=opts||{};const M=MAT[side],outer=new THREE.Group(),inner=new THREE.Group();outer.add(inner);
-  const S3={outer,inner,mods:{},side,turrets:[],flames:[],cores:[],rails:[],pods:[],tips:[],blink:[],navs:[],scorches:[],gems:[],bubble:null,dodge:null,phase:Math.random()*6,disposables:[]};
+  const S3={outer,inner,mods:{},side,turrets:[],flames:[],cores:[],rails:[],pods:[],tips:[],blink:[],navs:[],scorches:[],glints:[],bubble:null,dodge:null,phase:Math.random()*6,disposables:[]};
   S3.dispose=()=>S3.disposables.forEach(d=>d.dispose());
   const plan=hullPlan(s,side==='e');if(!plan)return Object.assign(S3,{update(){},sync(){},worldPt:()=>V3(0,0,0),cellAt:()=>[-9,-9],spot:(r,c)=>[c-OC,r-OR,1],size:V3(1,1,1)});
   const HG=hullGeo(s,plan,side);for(const k in HG.P){const hg=HG.P[k].geo();S3.disposables.push(hg);mesh(hg,M[k],0,0,0,inner)}
@@ -1353,10 +1359,11 @@ function makeShip3D(s,side,opts){
     g.position.set(x,m.t==='E'&&back?ey:y,z);
     BUILD[m.t](g,M,m,o);inner.add(g);
     if(m.mk>=3){GEO.mkRing=GEO.mkRing||new THREE.TorusGeometry(.4,.022,6,40);const rg=mesh(GEO.mkRing,m.mk>=5?MAT.mkW:MAT.blueR,0,.02,0,g);rg.rotation.x=Math.PI/2}
-    if(m.tier){const tr=m.tier;if(!MAT['gem'+tr]){MAT['gem'+tr]=new THREE.MeshBasicMaterial({color:new THREE.Color(TCOL[tr]).multiplyScalar(1.8)});MAT['gsp'+tr]=new THREE.SpriteMaterial({map:TEX.glow,color:TCOL[tr],blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.2+.05*tr});
-        GEO.gem=GEO.gem||new THREE.OctahedronGeometry(.11,0);GEO.tRing=GEO.tRing||new THREE.RingGeometry(.45,.52,40)}
-      const gm=mesh(GEO.gem,MAT['gem'+tr],0,.8,0,g);gm.scale.y=1.5;const sp=new THREE.Sprite(MAT['gsp'+tr]);sp.scale.setScalar(.44+.06*tr);sp.position.y=.8;g.add(sp);
-      const tg=mesh(GEO.tRing,MAT['gem'+tr],0,.035,0,g);tg.rotation.x=-Math.PI/2;S3.gems.push({gm,sp,ph:r*1.3+c})}
+    if(m.tier){const tr=m.tier,mat=MAT['tier'+tr]||(MAT['tier'+tr]=new THREE.MeshBasicMaterial({color:lin(TCOL[tr],1.15)}));
+      /* the frame is shaped to this tile, which narrows with the hull, but belongs to the part so it goes when the part does */
+      const at=(u,v)=>{const q=plan.warp(c-OC+u,r-OR+v);return[(q[0]-x)/k,(q[1]-z)/k]},fg=tierFrame(tr,at).geo(),dy=(y-g.position.y)/k;S3.disposables.push(fg);mesh(fg,mat,0,dy,0,g);
+      if(tr===3&&!RM){MAT.glint=MAT.glint||new THREE.MeshBasicMaterial({color:new THREE.Color(0xfff6d8).multiplyScalar(3)});GEO.glint=GEO.glint||new THREE.BoxGeometry(.2,.03,.07);
+        S3.glints.push({gl:mesh(GEO.glint,MAT.glint,0,dy+.055,0,g),at,ph:r*.13+c*.29})}}
     const anchor=new THREE.Object3D();anchor.position.set(x,m.t==='E'&&back?ey:y+.15,z);inner.add(anchor);
     S3.mods[r+','+c]={g,m,anchor,y,dead:false}});
   inner.traverse(q=>{if(q.isMesh&&q.material.isMeshStandardMaterial){q.receiveShadow=true;q.castShadow=![M.decal,M.accent,M.white,M.trench,M.glass].includes(q.material)}});
@@ -1381,7 +1388,8 @@ function updateShip(S3,t,dt,st){
   for(const c of S3.cores){const on=alive(c.m)&&c.m.on,pu=on?1+.35*Math.sin(tk*3):.15;c.mat.color.copy(c.base).multiplyScalar(pu*1.4);c.ring.rotation.y=tk*.9}
   for(const r of S3.rails){const on=alive(r.m)&&r.m.on,ready=r.m.cd===0;r.mat.color.copy(r.base).multiplyScalar(!on?.08:ready?1.4+.4*Math.sin(tk*6):.25)}
   for(const s of S3.tips){const on=alive(s.m)&&s.m.on;s.t.material.color.setRGB(.5,.88,1).multiplyScalar(on?1.2+.5*Math.sin(tk*4):.1)}
-  if(S3.gems)for(const q of S3.gems){q.gm.rotation.y=tk*1.8+q.ph;const y=.8+.05*Math.sin(tk*2.4+q.ph);q.gm.position.y=y;q.sp.position.y=y}
+  /* a glint laps each Legendary frame every 4 seconds */
+  for(const q of S3.glints){const u=((tk*.25+q.ph)%1)*4,n=Math.floor(u),f=(u-n)*2-1,[a,b]=[[f,-1],[1,f],[-f,1],[-1,-f]][n],w=q.at(a*FRM,b*FRM);q.gl.position.x=w[0];q.gl.position.z=w[1];q.gl.rotation.y=n%2?Math.PI/2:0}
   const bl=Math.sin(tk*4)>0;for(const b of S3.blink)b.visible=bl;for(const n of S3.navs)n.visible=Math.sin(tk*3.2)>-.3;
   for(const tu of S3.turrets){let goal;if(tu.target){const p=tu.yaw.parent.worldToLocal(tu.target.clone());goal=Math.atan2(-p.z,p.x)}else goal=Math.sin(tk*.5+tu.cur)*.5;
     let d=goal-tu.yaw.rotation.y;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;tu.yaw.rotation.y+=d*Math.min(1,dt*7)}
