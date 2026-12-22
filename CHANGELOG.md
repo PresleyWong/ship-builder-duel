@@ -14,6 +14,9 @@ and the game uses [Semantic Versioning](https://semver.org/):
 - **New ship models:** ships now have an angular armoured hull that follows your blueprint, with a raised plate for every part,
   a lit service belt, swept wings, tail fins and proper engine nozzles. Every part has a new, more detailed model,
   and enemy ships get forward-swept wings and a blunt prow so they are easy to tell apart.
+- **Full ships no longer look like a slab:** the more a blueprint is filled in, the more the 3D hull tapers towards the bow,
+  with a longer nose and bigger wings. The blueprint grid and all stats are unchanged.
+- **Rail drivers stay on the hull:** long rails on the outer rows no longer stick out past the nose.
 - **Better 3D rendering:** ships cast shadows, edges are smooth, and bright metal no longer washes out to white.
   Medium uses lighter settings, and Low turns shadows and edge smoothing off.
 - **Paint jobs show their true colour:** hulls now match the swatch in the lab instead of looking paler.
