@@ -5,9 +5,8 @@ const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './vendor/three/three.min.js', './vendor/three/CopyShader.js', './vendor/three/LuminosityHighPassShader.js',
-  './vendor/three/GammaCorrectionShader.js', './vendor/three/EffectComposer.js', './vendor/three/RenderPass.js',
-  './vendor/three/ShaderPass.js', './vendor/three/UnrealBloomPass.js', './vendor/three/OrbitControls.js',
-  './vendor/three/RoomEnvironment.js'
+  './vendor/three/EffectComposer.js', './vendor/three/RenderPass.js',
+  './vendor/three/ShaderPass.js', './vendor/three/UnrealBloomPass.js', './vendor/three/OrbitControls.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
