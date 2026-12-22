@@ -10,6 +10,8 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
 ### Added
 - **Play with just the keyboard:** star map systems can now be picked with Tab and Enter. On the blueprint, arrow keys move
   between squares and Enter uses the selected part. In battle, Tab goes straight to the enemy parts you can aim at.
@@ -218,7 +220,8 @@ First tagged release.
 - Installable PWA with offline play, app icons and a service worker cache.
 - Three.js r147 bundled locally.
 
-[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/PresleyWong/ship-builder-duel/compare/v1.2.0...v1.3.0
