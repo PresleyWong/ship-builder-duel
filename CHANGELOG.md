@@ -21,8 +21,8 @@ and the game uses [Semantic Versioning](https://semver.org/):
   Medium uses lighter settings, and Low turns shadows and edge smoothing off.
 - **Paint jobs show their true colour:** hulls now match the swatch in the lab instead of looking paler.
   Decals run along the flanks, nose, wings and fins.
-- **Rare tech lights up its tile:** the floating gem and halo are gone. Rare parts now light two corners of their tile,
-  Epic parts all four, and Legendary parts get a full gold frame with a glint running round it.
+- **Rare tech looks the part:** the floating gem and halo are gone. Rare parts now have blue metal and trim, Epic parts purple,
+  and Legendary parts are black and gold with a slow pulse of light.
 - **New app icons and share image:** they now show the redesigned ships.
 
 ## [1.5.0] - 2026-12-10
