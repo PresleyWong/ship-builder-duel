@@ -10,6 +10,10 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Fixed
+- **Updates no longer mix in old files:** if you played shortly before a new release, the update could save the previous
+  version's files for offline play. It now always downloads fresh ones.
+
 ## [1.6.0] - 2026-12-22
 
 ### Added
