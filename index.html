@@ -2186,6 +2186,12 @@ function aiChoose(){
   if(!ready.length){const why=!a.weps.length?'no working weapons':a.weps.every(w=>T[w.t].w.ammo&&!(w.ammo>0))?'out of missiles':'weapons recharging';return{kind:a.bays&&ratio<.9?'repair':'evade',why}}
   return{kind:'fire',aim:Math.random()<digOf(B.foe)&&digTarget(B.p,B.e)||pickTarget(B.p,B.foe.ai,B.e)};
 }
+/* Can this ship still shoot, now or once its guns recharge? Drones count, empty missile racks and unpowered guns do not. */
+const armed=s=>!!s.swarm||analyze(s).weps.some(w=>!T[w.t].w.ammo||w.ammo>0);
+/* An enemy that starts two turns in a row unable to shoot gives up. Otherwise two disarmed ships would circle forever. */
+function givesUp(){if(armed(B.e)){B.eoff=0;return false}B.eoff=(B.eoff|0)+1;
+  if(B.eoff<2){log(`${B.foe.n} has no weapons left to fire. It will surrender next turn unless it gets one back.`,'p');bark('They have nothing left to shoot with. One more turn and they will give up.','good',2,'eoff');return false}
+  log(`${B.foe.n} powers down and surrenders.`,'p');return true}
 async function act(kind){
   if(busy||!B||B.over)return;tutEvent('act');
   if(kind==='flee'){B.over=true;return end(false,true)}
@@ -2193,7 +2199,7 @@ async function act(kind){
   const after=(s,sd)=>{if(s.doomed&&!B.over){s.doomed--;if(!s.doomed){B.over=true;B.lost=B.lost||sd;log(`${sd==='p'?'Your':B.foe.n+"'s"} command bridge finally goes dark.`,sd)}}};
   B.actor='p';await doAction(B.p,B.e,'p',kind,B.aim);B.actor=null;after(B.p,'p');
   if(B.over)return end(B.lost==='e');
-  await wait(450);startTurn(B.e);await eskTurn();const k=aiChoose();B.ewhy=k.why;
+  await wait(450);startTurn(B.e);await eskTurn();if(givesUp()){B.over=true;B.sur=true;return end(true)}const k=aiChoose();B.ewhy=k.why;
   const vh0=analyze(B.p).hp+B.p.sh;B.vs={n:0,h:0};B.actor='e';await doAction(B.e,B.p,'e',k.kind,k.aim);volleySum(vh0);B.actor=null;after(B.e,'e');
   if(B.over)return end(B.lost==='e');
   if(B.hz){await hazardRound();if(B.over)return end(B.lost==='e')}
@@ -2219,16 +2225,16 @@ async function breakup(side){
 }
 async function end(win,fled){
   busy=true;renderBattle();
-  if(!fled){const ls=win?'e':'p',K3=ship3(ls);if(BV&&K3&&G3.ok){$('cineT').textContent=win?'TARGET DESTROYED':'SHIP LOST';BV.killcam(K3.outer.getWorldPosition(V3()))}await wait(300);await breakup(ls);await wait(1300);if(BV)BV.killEnd()}
+  if(B.sur)await wait(900);else if(!fled){const ls=win?'e':'p',K3=ship3(ls);if(BV&&K3&&G3.ok){$('cineT').textContent=win?'TARGET DESTROYED':'SHIP LOST';BV.killcam(K3.outer.getWorldPosition(V3()))}await wait(300);await breakup(ls);await wait(1300);if(BV)BV.killEnd()}
   busy=false;SFX.hum(false);win?SFX.win():SFX.lose();
   const f=B.foe;let t,p,btn='Back to dry dock';
-  stEnd(win,f);{const c=capOf(f);CAPQ={cap:c,line:win?c.defeat:fled?c.flee:c.gloat};cxCap(c,win?'Defeated':fled?'You retreated':'Destroyed your ship')}
+  stEnd(win,f);{const c=capOf(f);CAPQ={cap:c,line:win?c.defeat:fled?c.flee:c.gloat};cxCap(c,B.sur?'Surrendered to you':win?'Defeated':fled?'You retreated':'Destroyed your ship')}
   if(S.mode==='endless')return endEndless(win,fled);
   if(win){const n=selNode(),rw=Math.round(f.reward*credMul()),jb=Math.max(0,12-B.turn)*15,pts=100*((n?n.c:6)+1)+jb+(f.elite?300:0)+(f.armada?1000:0);S.credits+=rw;S.score=(S.score||0)+pts;const ptx=` +${pts} pts.`;
-    if(f.armada&&S.map.arm===0){S.map.arm=1;patchDmg(.5);t='Escort destroyed';p=`The ${f.n} breaks apart. +${rw} cr.${ptx}${gainSP(1)} The armada flagship, the ${FOES[4].n}, moves in. There is no time to dock: your crew patches half the damage on the fly.`;btn='Engage the flagship';nextLaunch=true}
-    else if(f.armada){const m=meta();m.dust+=15;lsSet('sbdMeta',m);t='Armada defeated';const ep=randTier(2);addT(ep);p=`The ${f.n} is drifting wreckage and the sector is yours.${ptx} +15 stardust for the Stardust lab. Armada spoils: an ${tname(ep)} (${T[ep[0]].n.toLowerCase()}) is in your cargo. Your run keeps going: ship, cargo, credits, skills and score carry straight on into endless waves, with a new system and a tougher ship every wave and a boss every 10th.`;btn='Into endless waves';const inv=S.inv,ti=S.tier,tv=S.tinv,sk0=S.sk,sp0=S.sp,sc0=S.score;S=newEndless(S.grid,S.credits,true);S.score=sc0;S.inv=Object.assign(S.inv,inv);S.tier=ti||{};S.tinv=tv||{};S.sk=normSk(sk0);S.sp=Math.max(S.sp,sp0||0);hist=[]}
+    if(f.armada&&S.map.arm===0){S.map.arm=1;patchDmg(.5);t=B.sur?'Escort surrenders':'Escort destroyed';p=`The ${f.n} ${B.sur?'surrenders':'breaks apart'}. +${rw} cr.${ptx}${gainSP(1)} The armada flagship, the ${FOES[4].n}, moves in. There is no time to dock: your crew patches half the damage on the fly.`;btn='Engage the flagship';nextLaunch=true}
+    else if(f.armada){const m=meta();m.dust+=15;lsSet('sbdMeta',m);t='Armada defeated';const ep=randTier(2);addT(ep);p=`The ${f.n} ${B.sur?'surrenders':'is drifting wreckage'} and the sector is yours.${ptx} +15 stardust for the Stardust lab. Armada spoils: an ${tname(ep)} (${T[ep[0]].n.toLowerCase()}) is in your cargo. Your run keeps going: ship, cargo, credits, skills and score carry straight on into endless waves, with a new system and a tougher ship every wave and a boss every 10th.`;btn='Into endless waves';const inv=S.inv,ti=S.tier,tv=S.tinv,sk0=S.sk,sp0=S.sp,sc0=S.score;S=newEndless(S.grid,S.credits,true);S.score=sc0;S.inv=Object.assign(S.inv,inv);S.tier=ti||{};S.tinv=tv||{};S.sk=normSk(sk0);S.sp=Math.max(S.sp,sp0||0);hist=[]}
     else{if(n)enterNode(n);patchDmg(.5);let drop='';if(f.elite){const spx='';{const id=randTier(Math.random()<.14?2:1);addT(id);drop=` Elite salvage: ${/^[aeiou]/.test(tname(id))?'an':'a'} ${tname(id)} (${T[id[0]].n.toLowerCase()}) is in your cargo.`}drop+=spx}
-      t='Contact destroyed';p=`The ${f.n} breaks apart after ${B.turn} turns. +${rw} cr.${ptx} Your crew patched half the damage.${drop} Pick your next jump on the star map.`}}
+      t=B.sur?'Contact surrenders':'Contact destroyed';p=`The ${f.n} ${B.sur?'surrenders':'breaks apart'} after ${B.turn} turns. +${rw} cr.${ptx} Your crew patched half the damage.${drop} Pick your next jump on the star map.`}}
   else return runOver(fled);
   save();modal(t,p,win?'var(--sel)':'var(--foe)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent=btn;$('mb').focus();
 }
@@ -2265,7 +2271,7 @@ function endEndless(win,fled){
   const tOpt=tq?{k:'tier',h:`${f.boss?'Boss drop':'Lucky find'}: ${TIERN[tq.tier]} ${T[tq.t].n.toLowerCase()}`,d:`${AB[tq.t][tq.tier-1].n}: ${AB[tq.t][tq.tier-1].d}`}:null;
   const opts=[{k:'cr',h:'Credit cache',d:`+${cr} cr`},{k:'fix',h:'Field repair',d:d.missing?`Fix all ${d.missing} points of hull damage (hull at ${Math.round(100*d.hp/d.max)}%)`:'Hull is already sound. Adds 25 cr instead.'},
     tOpt&&!f.boss?tOpt:{k:'part',h:`Salvaged ${T[pt].n.toLowerCase()}${n>1?' x2':''}`,d:`Install ${n>1?'them':'it'} for free (worth ${T[pt].cost*n} cr)`}];if(f.boss&&tOpt)opts.push(tOpt);
-  pickModal(f.boss?'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} breaks apart. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''}${spMsg} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
+  pickModal(f.boss?B.sur?'Boss surrenders':'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} ${B.sur?'surrenders':'breaks apart'}. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''}${spMsg} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
     if(o.k==='cr')S.credits+=cr;else if(o.k==='fix'){if(d.missing)S.dmg={};else S.credits+=25}else if(o.k==='tier'){addT(tid);tool=tid}else{S.free[pt]=(S.free[pt]||0)+n;tool=pt}
     save();
     finishWin()});
@@ -2410,7 +2416,7 @@ function drawCodex(){const c=cx(),all=cxAll(),got=all.filter(e=>c.u[e.k]);$('cxc
   const e=all.find(x=>x.k===cxSel),el=$('cxent');if(!e){el.innerHTML='<p>Nothing discovered here yet. Keep flying.</p>';return}
   if(!c.seen[e.k]){c.seen[e.k]=1;lsSet('sbdCodex',c)}
   let art='',sub=CXCATS.find(x=>x[0]===e.cat)[1],body=`<p>${e.d}</p>`;
-  if(e.cap){const k=e.cap,F=FACS[k.fac];art=`<img class="art" src="${portrait(k)}" alt="">`;sub=`${k.title} · ${F.n}`;body=`<p>${k.boss?'A boss-class commander. ':''}${F.n} captain. Last encounter: <b>${k.res||'Met in battle'}</b>${k.n>1?` (${k.n} fights)`:''}.</p><q style="--fc:${F.glow}">${k.taunt}</q>${k.res?`<q style="--fc:${F.glow}">${k.res==='Defeated'?k.defeat:k.res==='You retreated'?(k.flee||k.gloat):k.gloat}</q>`:''}`}
+  if(e.cap){const k=e.cap,F=FACS[k.fac];art=`<img class="art" src="${portrait(k)}" alt="">`;sub=`${k.title} · ${F.n}`;body=`<p>${k.boss?'A boss-class commander. ':''}${F.n} captain. Last encounter: <b>${k.res||'Met in battle'}</b>${k.n>1?` (${k.n} fights)`:''}.</p><q style="--fc:${F.glow}">${k.taunt}</q>${k.res?`<q style="--fc:${F.glow}">${k.res==='Defeated'||k.res==='Surrendered to you'?k.defeat:k.res==='You retreated'?(k.flee||k.gloat):k.gloat}</q>`:''}`}
   else if(e.fac){const F=FACS[e.fac];art=`<div class="art" style="display:grid;place-items:center;background:radial-gradient(circle,${F.c2},#050a16);border-color:${F.glow}"><svg viewBox="0 0 60 60" width="70" height="70"><path d="M30 4l22 10v16c0 14-10 22-22 26C18 52 8 44 8 30V14z" fill="${F.c1}" stroke="${F.c3}" stroke-width="3"/><text x="30" y="38" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="20" fill="${F.c3}">${F.n.split(' ').map(w=>w[0]).join('')}</text></svg></div>`}
   else if(e.mood){const M=MOODS[e.mood],hs=x=>`hsl(${Math.round((((x%1)+1)%1)*360)},70%,45%)`;art=`<div class="art" style="background:radial-gradient(circle at 70% 30%,hsl(${Math.round(M.sun[0]*360)},${Math.round(M.sun[1]*100)}%,${Math.round(M.sun[2]*100)}%) 0,transparent 22%),radial-gradient(ellipse at 30% 60%,${hs(M.h)},transparent 60%),radial-gradient(ellipse at 70% 80%,${hs(M.h+(e.mood==='aurora'?.45:.06))},transparent 55%),#03060e"></div>`}
   else if(e.part){const im=thumb(e.part);art=im?`<img class="art" src="${im}" alt="">`:G3.ok?thPH(e.part,'art'):''}

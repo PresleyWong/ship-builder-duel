@@ -13,6 +13,8 @@ and the game uses [Semantic Versioning](https://semver.org/):
 ### Added
 - **Play with just the keyboard:** star map systems can now be picked with Tab and Enter. On the blueprint, arrow keys move
   between squares and Enter uses the selected part. In battle, Tab goes straight to the enemy parts you can aim at.
+- **Enemies can surrender:** an enemy that goes two turns in a row with no working weapons gives up, and you get the full reward.
+  Before, a fight where both ships had lost their guns could only end in a retreat, which ended your run.
 - **Are you sure?** Retreat, New run on the title screen and "Abandon this run and start over" now ask before ending your run.
 - **Screen reader support:** blueprint squares give their position and state, star map systems say where they lead, selected parts
   and tabs are announced, and battle results are read out as they happen.
