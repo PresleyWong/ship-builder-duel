@@ -1078,9 +1078,9 @@ const selNode=()=>S.map&&nodeAt(S.map.sel);
 function reach(){const M=S.map;if(!M)return[];const a=nodeAt(M.at);return a?a.to.map(j=>M.cols[a.c+1][j]).filter(Boolean):M.cols[0]}
 function enterNode(n){const M=S.map;n.prevAt=M.at;M.at=[n.c,n.i];const k=n.c+','+n.i;if(!M.done.includes(k))M.done.push(k);M.sel=null;S.market=null}
 function campFoe(n){const M=S.map,k=M.seed+':'+n.c+':'+n.i+':'+(n.t==='armada'?M.arm:'')+(n.amb?'a':'');if(FCACHE[k])return FCACHE[k];let f;
-  if(n.t==='armada'){f=Object.assign({},FOES[3+M.arm],{armada:true,hz:M.arm?'flare':null,reward:M.arm?0:150});f.note=(M.arm?'Flagship of the armada. ':'Armada escort. Beat it and the flagship attacks straight away, with no dock in between. ')+f.note;if(M.arm)addFoeTier(f,2);f.sys="Warden's Gate";f.theme=9090+M.arm;f.mood='ember'}
+  if(n.t==='armada'){f=Object.assign({},FOES[3+M.arm],{armada:true,hz:M.arm?'flare':null,reward:M.arm?0:150},M.arm?{hpMul:.85,dmgMul:.9}:null);f.note=(M.arm?'Flagship of the armada. ':'Armada escort. Beat it and the flagship attacks straight away, with no dock in between. ')+f.note;if(M.arm)addFoeTier(f,2);f.sys="Warden's Gate";f.theme=9090+M.arm;f.mood='ember'}
   else if(n.c===0)f=Object.assign({},FOES[0],{sys:'Hearthlight',theme:1717,mood:'lantern'});
-  else{const wv=[0,2,3,5,6,8][n.c]+(n.t==='elite'?3:0);f=Object.assign({},genFoe(wv,M.seed+n.c*31+n.i*7));f.hz=n.hz||null;
+  else{const wv=[0,2,3,5,6,8][n.c]+(n.t==='elite'?3:0);f=Object.assign({},genFoe(wv,M.seed+n.c*31+n.i*7,{bud:CAMPB}));f.hz=n.hz||null;
     if(n.t==='elite'){f.elite=true;f.reward=Math.round(f.reward*1.6);f.note='Elite contact: tougher, pays 60% more and drops Rare or Epic tech. '+f.note;addFoeTier(f,1)}
     if(n.amb)f.note='Ambush! '+f.note}
   return FCACHE[k]=f}
@@ -1133,12 +1133,13 @@ const NM2=['Skiff','Corsair','Cutter','Lancer','Hauler','Marauder','Picket','Rai
 const BOSSN=['Bastion','Leviathan','Monolith','Sovereign','Tyrant','Colossus','Citadel'];
 const SY1=['Orr','Vael','Kess','Tamr','Ilo','Brack','Sev','Hadr','Quen','Mir','Zho','Ulth','Pell','Dree','Cass','Nym'];
 const SY2=['Reach','Drift','Expanse','Verge','Hollow','Shoals','Gate','Belt','Deep','Spur','Cradle','Narrows'];
-function genFoe(wave,seed){
+/* o.bud: budget multiplier, o.str: the wave whose strength to use when it differs from the wave number (early endless) */
+function genFoe(wave,seed,o){const str=(o&&o.str)||wave,bm=(o&&o.bud)||1;
   const R=mrng(seed*977+wave*131+7),boss=wave%10===0,big=boss&&wave>=20;
-  let budget=Math.round((95+wave*30)*(boss?1.35:1));
+  let budget=Math.round((95+str*30)*(boss?1.35:1)*bm);
   const g=[...Array(ROWS)].map(()=>Array(COLS).fill(null)),rmin=big?0:1,c0=big?0:1,c1=big?COLS-1:7;
   const cc=3+(R()<.5?1:0);g[OR][cc]='C';let sup=2,dem=0;
-  const W={L:4,G:wave>=3?1.5+wave*.12:0,M:wave>=2?2:0,S:wave>=3?1.2+wave*.05:0,A:wave>=4?1.5+wave*.08:0,E:1.6,B:wave>=6?.7:0,H:2.2},types='LGMSAEBH';
+  const W={L:4,G:str>=3?1.5+str*.12:0,M:str>=2?2:0,S:str>=3?1.2+str*.05:0,A:str>=4?1.5+str*.08:0,E:1.6,B:str>=6?.7:0,H:2.2},types='LGMSAEBH';
   const pref={L:(r,c)=>c*.8+(r<OR?.5:0),G:(r,c)=>c*1.2+(r<OR?.3:0),M:(r,c)=>c*.5+(r<OR?.6:0),S:(r,c)=>-Math.abs(c-cc)-(OR-r)*.5,A:(r,c)=>c*.6+(r===rmin?1:0),E:(r,c)=>-c*1.2,B:(r,c)=>-Math.abs(c-cc),H:()=>0,R:(r,c)=>-Math.abs(c-cc)-(OR-r)*.6};
   const inb=(r,c)=>r>=rmin&&r<=OR&&c>=c0&&c<=c1;
   const cands=()=>{const o=[];for(let r=rmin;r<=OR;r++)for(let c=c0;c<=c1;c++){if(g[r][c])continue;if(D4.some(([dr,dc])=>inb(r+dr,c+dc)&&g[r+dr][c+dc]))o.push([r,c])}return o};
@@ -1150,10 +1151,11 @@ function genFoe(wave,seed){
     const need=-(T[t].pw||0);
     if(need>0&&sup-dem<need){if(!put('R'))put('H');continue}
     if(!put(t))put('H')}
+  for(const[dr,dc]of D4)if(!g[OR+dr][cc+dc])g[OR+dr][cc+dc]='H'; // never leave the cockpit open to the first shot
   const rows=g.map(r=>r.map(t=>t||'.').join(''));
-  const mkAvg=wave>=10?Math.min(4,(wave-8)/5):0,mk={};
+  const mkAvg=str>=10?Math.min(4,(str-8)/5):0,mk={};
   for(let r=0;r<=OR;r++)for(let c=0;c<COLS;c++)if(g[r][c]){const v=Math.max(1,Math.min(5,1+Math.round(mkAvg+(R()-.5)*1.6)));mk[r+','+c]=v;mk[(ROWS-1-r)+','+c]=v}
-  const pool=Object.keys(TRAITS),tr=[];let tc=wave<8?0:wave<18?(R()<Math.min(.85,(wave-6)*.08)?1:0):wave<28?1+(R()<.3?1:0):2;if(boss&&wave>=20)tc=Math.max(tc,1);
+  const pool=Object.keys(TRAITS),tr=[];let tc=str<8?0:str<18?(R()<Math.min(.85,(str-6)*.08)?1:0):str<28?1+(R()<.3?1:0):2;if(boss&&wave>=20)tc=Math.max(tc,1);
   for(let i=0;i<12&&tr.length<tc;i++){const t=pool[Math.floor(R()*pool.length)];if(!tr.includes(t))tr.push(t)}
   const cnt={};rows.join('').replace(/\./g,'').split('').forEach(t=>cnt[t]=(cnt[t]||0)+1);
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');const bits=[];
@@ -1166,16 +1168,18 @@ function genFoe(wave,seed){
   const R3=mrng(seed*613+wave*37+11),tier={},tl=[],tcs=[];for(let r=0;r<=OR;r++)for(let c=0;c<COLS;c++)if(g[r][c]&&g[r][c]!=='C')tcs.push([r,c]);
   const tpick=ctr=>{const cs=tcs.filter(([r,c])=>(!ctr||r===OR)&&!tier[r+','+c]);return cs.length?cs[Math.floor(R3()*cs.length)]:null};
   const tset=(rc,tr)=>{if(!rc)return;const[r,c]=rc;tier[r+','+c]=tr;if(r!==OR)tier[(ROWS-1-r)+','+c]=tr;tl.push(TIERN[tr]+' '+AB[g[r][c]][tr-1].n.toLowerCase()+(r!==OR?' x2':''))};
-  const nr=wave<12?0:Math.min(3,Math.floor((wave-8)/7)+(R3()<.5?1:0));for(let i=0;i<nr;i++)tset(tpick(false),1);
+  const nr=str<12?0:Math.min(3,Math.floor((str-8)/7)+(R3()<.5?1:0));for(let i=0;i<nr;i++)tset(tpick(false),1);
   if(boss&&wave>=20){tset(tpick(true),2);tset(tpick(true),2)}if(boss&&wave>=30)tset(tpick(true),3);
   if(tl.length)bits.push('Tiered tech: '+tl.join(', ')+'.');
   const hpMul=(wave>24?1+(wave-24)*.05:1)*(boss?1.08:1),dmgMul=(wave>26?1+(wave-26)*.03:1)*(tr.includes('overcharged')?1.15:1);
   if(wave>24)bits.push(`Reinforced: +${Math.round((hpMul-1)*100)}% hull.`);
   const R2=mrng(seed*31+wave*17+3),p2=a=>a[Math.floor(R2()*a.length)];
-  return{n:boss?`${p2(NM1)} ${p2(BOSSN)}`:`${p2(NM1)} ${p2(NM2)}`,note:bits.join(' '),ai:wave<=2?0:wave<=5?1:2,reward:Math.round((90+wave*22)*(boss?3:1)),g:rows,hpMul,dmgMul,boss,wave,mk,tier,traits:tr,
+  return{n:boss?`${p2(NM1)} ${p2(BOSSN)}`:`${p2(NM1)} ${p2(NM2)}`,note:bits.join(' '),ai:str<=2?0:str<=5?1:2,str,reward:Math.round((90+wave*22)*(boss?3:1)),g:rows,hpMul,dmgMul,boss,wave,mk,tier,traits:tr,
     sys:`${p2(SY1)}${p2(['a','is','en','or','ix','um','',''])} ${p2(SY2)}`,theme:seed*53+wave*7,hz:wave>=4&&R2()<(boss?.5:.33)?p2(Object.keys(HZ)):null}}
+/* Endless follows the armada, so it opens at about wave 10 strength and meets the normal curve at wave 30. */
+const endStr=w=>w<30?10+w*2/3:w,CAMPB=1.5;
 const FCACHE={};
-function curFoe(){if(S.mode!=='endless'){const n=selNode();return n?campFoe(n):null}const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=genFoe(S.wave,S.seed))}
+function curFoe(){if(S.mode!=='endless'){const n=selNode();return n?campFoe(n):null}const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=genFoe(S.wave,S.seed,{str:endStr(S.wave)}))}
 function foeShip(f){const s=mkShip(parse(f.g)),hm=f.hpMul||1;each(s,(m,r,c)=>{m.mk=(f.mk&&f.mk[r+','+c])||1;m.tier=(f.tier&&f.tier[r+','+c])|0;m.hp=m.max=Math.round(T[m.t].hp*(1+.25*K(m))*hm*tHp(m));applyTier(m)});s.dmgMul=f.dmgMul||1;
   const tr=f.traits||[];if(tr.includes('shielded')){s.shB=14;s.rgB=4}if(tr.includes('swarm'))s.swarm=1;if(tr.includes('regen'))s.regen=3+Math.floor(f.wave/5);if(tr.includes('evasive'))s.evB=12;if(tr.includes('armored'))s.armB=1;return s}
 function playerShip(noDmg,grid,mkO,tiO){const s=mkShip(grid||S.grid),EN=S.mode==='endless',hm=(1+.04*meta().lv.frame)*(1+.03*mst('eng')),mkm=mkO||S.mk||{},tim=tiO||S.tier||{};
@@ -1823,14 +1827,14 @@ function drawBuild(){
   const tools=PH?[...ORDER,...ut,...cargo]:[...ORDER,...cargo,...ut],nc=cargo.reduce((n,k)=>n+S.tinv[k],0); // in the phone tray, cargo goes last so the tools never move
   $('cargob').hidden=!PH||!nc;$('cargob').textContent=`${nc} in cargo`;
   $('parts').innerHTML=tools.map(t=>{const q=tp(t),d=q?T[q.t]:T[t];let sub,cls='',th=null,name,tag='';
-    if(t==='X'){name='Scrap';sub=EN?(PH?'Base cost back':'Base cost back; tiered parts return to cargo'):'Sell for full refund'}
+    if(t==='X'){name='Scrap';sub=EN?(PH?'Base cost back':'Base cost back; tiered parts return to cargo'):'Sell for its cost, less repairs'}
     else if(t==='U'){name='Upgrade';sub=PH?'Up to Mk V':'Tap a part: Mk I up to Mk V'}
     else if(q){name=AB[q.t][q.tier-1].n+mkS(q);th=thumb(q.t);sub=`<span class="free">${S.tinv[t]} in cargo</span> · ${d.n}`;cls='tier t'+q.tier;tag=`<span class="tag t${q.tier}">${TIERN[q.tier]}</span>`}
     else{name=d.n;th=thumb(t);const fr=S.free&&S.free[t];
       sub=fr?`<span class="free">${fr} free</span> · ${d.mass} t · ${d.hp} hp`:`${d.cost} cr · ${d.mass} t · ${d.hp} hp`;if(d.cost>S.credits&&!fr)cls='poor'}
     return `<button class="part ${cls} ${tool===t?'on':''}" data-t="${t}" aria-pressed="${tool===t}">${th?`<img src="${th}" alt="">`:t!=='X'&&t!=='U'&&G3.ok?thPH(q?q.t:t)+`<span class="thfb">${icon(q?q.t:t)}</span>`:icon(q?q.t:t)}<b>${name}${tag?' '+tag:''}</b><small>${sub}</small></button>`}).join('');
   {const p=$('parts'),b=p.querySelector('.on');if(PH&&b&&p.clientWidth&&tool!==rackTool){const x=p.getBoundingClientRect(),y=b.getBoundingClientRect();if(y.left<x.left)p.scrollLeft-=x.left-y.left+12;else if(y.right>x.right)p.scrollLeft+=y.right-x.right+12;rackTool=tool}}
-  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost). Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back.')
+  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost), minus the repair price if it is damaged. Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back, minus the repair price if it is damaged.')
     :tool==='U'?`<b>Upgrade.</b> Tap a placed part to raise it one Mk, up to Mk V. Every Mk adds 25% hull, and: weapons +20% damage, shields +3 capacity, thrusters +3 thrust, reactors, cockpit and armor +1 at Mk III and Mk V, repair bays +3 repair. The price doubles each Mk${disc()<1?' (Quartermaster discount applied)':''}. Mk III and up get a teal ring in 3D, Mk V a white one. Upgrades stack with Rare, Epic and Legendary tiers.`
     :tp(tool)?(q=>`<b>${TIERN[q.tier]} ${T[q.t].n.toLowerCase()}: ${AB[q.t][q.tier-1].n}${mkS(q)}.</b> ${AB[q.t][q.tier-1].d} Also +${15*q.tier}% hull.${q.mk>1?` Keeps its Mk ${MKN[q.mk]} upgrade when installed.`:''} Scrapping it returns it to cargo with its upgrades.<br><button class="btn sellb" id="sellb" data-sell="${tool}">Sell one for ${sellP(tool)} cr</button>`)(tp(tool))
     :`<b>${T[tool].n}.</b> ${T[tool].d}`;
@@ -1887,32 +1891,39 @@ function preview(r,c){if(holoHold||B)return;const cur=S.grid[r][c],k=r+','+c,tt=
   if(tool==='U'){const lv=(S.mk[k])||1;if(lv>=5){$('holo').hidden=true;return}mk2=Object.assign({},S.mk,{[k]:lv+1});title=`Preview: ${T[cur].n} Mk ${MKN[lv+1]}`;extra=`Cost ${upCost(cur,lv)} cr`}
   else{const bt=tt?tt.t:tool;g2=clone(S.grid);ti2=Object.assign({},S.tier);delete ti2[k];if(bt==='C')g2.forEach(row=>row.forEach((t,i)=>{if(t==='C')row[i]=null}));g2[r][c]=tool==='X'?null:bt;if(tt)ti2[k]=tt.tier;mk2=Object.assign({},S.mk);delete mk2[k];if(tt&&tt.mk>1)mk2[k]=tt.mk;
     title=tool==='X'?`Preview: scrap ${T[cur].n.toLowerCase()}`:tt?`Preview: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}`:`Preview: ${T[tool].n}`;
-    if(tool!=='X')extra=tt?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
+    if(tool==='X'){const v=salv(cur,k);extra=v<0?`Costs ${-v} cr (repairs)`:`Refund ${v} cr`}else extra=tt?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
   showHolo(title,pre,statsOf(playerShip(true,g2,mk2,ti2)),0,extra)}
 function place(r,c){const pre=statsOf(playerShip(true)),g0=JSON.stringify([S.grid,S.mk,S.tier]);placeCore(r,c);if(g0!==JSON.stringify([S.grid,S.mk,S.tier])){showHolo('Change applied',pre,statsOf(playerShip(true)),2600);const w=[...$('warn').querySelectorAll('li:not(.okay):not(.tierli)')].map(x=>x.textContent).join(' ');say(`${$('bgrid').querySelector(`[data-r="${r}"][data-c="${c}"]`).getAttribute('aria-label')}. ${S.credits} credits left. ${w}`)}tutEvent('place')}
+/* Credits for taking a part off the ship: its base cost (tiered parts go to cargo instead), minus what the dock would charge to
+   mend it. Without that, scrapping and rebuilding would be a free repair. Can be negative, so check credits first. */
+const salv=(t,k)=>((S.tier||{})[k]?0:T[t].cost)-Math.ceil(((S.dmg||{})[k]||0)*fieldRate());
+function cantPay(why){SFX.deny();tell(`<b>Not enough credits.</b> ${why}`);jolt($('cr').parentNode,'shake')}
+const FIXN='Damaged parts cost their repair price to remove.';
+/* takes a part off the ship: pays or charges salv, and sends tiered parts to cargo with their Mk */
+function takeOff(r,c){const t=S.grid[r][c],k=r+','+c,tr=(S.tier||{})[k];S.credits+=salv(t,k);if(tr)addT(tid(t,tr,(S.mk&&S.mk[k])||1));S.grid[r][c]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k];if(S.tier)delete S.tier[k]}
 function placeCore(r,c){
   const EN=S.mode==='endless',cur=S.grid[r][c],k=r+','+c,tt=tp(tool);S.tier=S.tier||{};S.tinv=S.tinv||{};
   if(!unlocked(r,c)){SFX.deny();tell('<b>Locked.</b> Expand the hull (under the blueprint) to build here.');return}
-  const back=(t,key)=>{const tr=S.tier[key];if(tr){addT(tid(t,tr,(S.mk&&S.mk[key])||1));return 0}return T[t].cost};
-  const clr=key=>{if(S.dmg)delete S.dmg[key];if(S.mk)delete S.mk[key];delete S.tier[key]};
-  const dropC=()=>S.grid.forEach((row,rr)=>row.forEach((t,i)=>{const q=rr+','+i;if(t==='C'&&q!==k){S.credits+=back('C',q);row[i]=null;clr(q)}}));
+  /* everything the new part pushes out: what is on this square, and the old cockpit when a new one goes in */
+  const outs=pt=>{const o=cur?[[r,c]]:[];if(pt==='C')S.grid.forEach((row,R)=>row.forEach((t,C)=>{if(t==='C'&&(R!==r||C!==c))o.push([R,C])}));return o};
+  const worth=o=>o.reduce((n,[R,C])=>n+salv(S.grid[R][C],R+','+C),0);
   if(tool==='U'){if(!cur)return;const lv=(S.mk&&S.mk[k])||1;
     if(lv>=5){SFX.deny();tell(`<b>${T[cur].n} is already Mk V.</b>`);return}
     const cost=upCost(cur,lv);if(cost>S.credits){SFX.deny();tell(`<b>Not enough credits.</b> ${T[cur].n} Mk ${MKN[lv+1]} costs ${cost} cr.`);jolt($('cr').parentNode,'shake');return}
     snap();S.credits-=cost;S.mk[k]=lv+1;SFX.repair();save();renderBuild();
     tell(`<b>${T[cur].n} upgraded to Mk ${MKN[lv+1]}.</b> ${lv+1<5?`Mk ${MKN[lv+2]} costs ${upCost(cur,lv+1)} cr.`:'Fully upgraded.'}`);return}
-  if(tool==='X'){if(!cur)return;SFX.scrap();snap();S.credits+=back(cur,k);S.grid[r][c]=null;clr(k);save();renderBuild();return}
+  if(tool==='X'){if(!cur)return;if(S.credits+salv(cur,k)<0){cantPay(FIXN);return}SFX.scrap();snap();takeOff(r,c);save();renderBuild();return}
   if(tt){if(!(S.tinv[tool]>0)){SFX.deny();return}
     if(cur===tt.t&&S.tier[k]===tt.tier&&((S.mk&&S.mk[k])||1)===tt.mk)return;
-    snap();if(cur)S.credits+=back(cur,k);if(tt.t==='C')dropC();
-    S.tinv[tool]--;if(!S.tinv[tool])delete S.tinv[tool];S.grid[r][c]=tt.t;clr(k);S.tier[k]=tt.tier;if(tt.mk>1){S.mk=S.mk||{};S.mk[k]=tt.mk}lastPlaced=k;SFX.place();save();renderBuild();
+    const o=outs(tt.t);if(S.credits+worth(o)<0){cantPay(FIXN);return}
+    snap();o.forEach(q=>takeOff(...q));
+    S.tinv[tool]--;if(!S.tinv[tool])delete S.tinv[tool];S.grid[r][c]=tt.t;S.tier[k]=tt.tier;if(tt.mk>1){S.mk=S.mk||{};S.mk[k]=tt.mk}lastPlaced=k;SFX.place();save();renderBuild();
     tell(`<b>${TIERN[tt.tier]} ${T[tt.t].n.toLowerCase()} installed: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}.</b> ${AB[tt.t][tt.tier-1].d}`);return}
   if(cur===tool&&!S.tier[k])return;
-  const fr=S.free&&S.free[tool]>0,cost=fr?0:T[tool].cost,refund=cur&&!S.tier[k]?T[cur].cost:0;
-  if(cost>S.credits+refund){SFX.deny();tell(`<b>Not enough credits.</b> ${T[tool].n} costs ${T[tool].cost} cr. Scrap something or win a fight.`);jolt($('cr').parentNode,'shake');return}
-  snap();if(cur)S.credits+=back(cur,k);
-  if(tool==='C')dropC();
-  S.credits-=cost;if(fr)S.free[tool]--;S.grid[r][c]=tool;clr(k);lastPlaced=k;SFX.place();save();renderBuild();
+  const fr=S.free&&S.free[tool]>0,cost=fr?0:T[tool].cost,o=outs(tool);
+  if(S.credits+worth(o)<cost){cantPay(cost?`${T[tool].n} costs ${cost} cr. Scrap something or win a fight.`:FIXN);return}
+  snap();o.forEach(q=>takeOff(...q));
+  S.credits-=cost;if(fr)S.free[tool]--;S.grid[r][c]=tool;lastPlaced=k;SFX.place();save();renderBuild();
 }
 function jolt(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 $('bgrid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)place(+b.dataset.r,+b.dataset.c)});
@@ -1923,7 +1934,8 @@ $('bgrid').addEventListener('keydown',e=>{const d={ArrowLeft:[0,-1],ArrowRight:[
 $('bgrid').addEventListener('pointerleave',()=>{if(DV)DV.hover(null);if(!holoHold)$('holo').hidden=true});
 $('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){tool=b.dataset.t;SFX.select();renderBuild();say($('detail').textContent);tutEvent('tool')}});
 $('undo').onclick=()=>{if(hist.length){SFX.scrap();S=hist.pop();save();renderBuild()}};
-$('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){const k=r+','+i,tr=S.tier&&S.tier[k];if(tr){addT(t+':'+tr);delete S.tier[k]}else S.credits+=T[t].cost;row[i]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
+$('clear').onclick=()=>{const o=[];S.grid.forEach((row,r)=>row.forEach((t,c)=>{if(t&&t!=='C')o.push([r,c])}));if(S.credits+o.reduce((n,[r,c])=>n+salv(S.grid[r][c],r+','+c),0)<0){cantPay(FIXN);return}
+  SFX.scrap();snap();o.forEach(q=>takeOff(...q));save();renderBuild()};
 function runDust(){const dust=(S.mode==='endless'?7+Math.max(0,S.wave-1):S.map&&S.map.at?S.map.at[0]+1:0)+Math.floor((S.score||0)/1500);if(dust){const m=meta();m.dust+=dust;lsSet('sbdMeta',m)}return dust}
 function abandonRun(){if(hasRun())stRun('Abandoned',null);hist=[];ST.dust+=runDust()||0;stSave();setBest(S.mode==='endless'?S.wave-1:0,S.score||0);S=newCampaign();tool='L';save()}
 const KEEPS='You keep your stardust, cosmetics and best score, but your ship, credits and progress are lost. This cannot be undone.';
@@ -2030,6 +2042,11 @@ function pickTarget(s,ai,A){
   let tot=opts.reduce((a,o)=>a+wt(o[2]),0),x=Math.random()*tot;
   for(const o of opts){x-=wt(o[2]);if(x<=0)return[o[0],o[1]]}return[opts[0][0],opts[0][1]];
 }
+/* The exposed part to shoot to open the weakest route to the cockpit (Dijkstra from the cockpit out, by the hull in the way). */
+function digTarget(s,A){let cp=null;each(s,(m,r,c)=>{if(m.t==='C'&&alive(m))cp=[r,c]});if(!cp)return null;const dist={[cp]:0},q=[[0,...cp]];
+  while(q.length){q.sort((a,b)=>a[0]-b[0]);const[d,r,c]=q.shift();if(d>dist[[r,c]])continue;if(canT(s,r,c,A))return[r,c];
+    for(const[a,b]of D4){const R=r+a,C=c+b,m=s.cells[R]&&s.cells[R][C];if(!alive(m))continue;const nd=d+m.hp+2*armOf(m,s)+3;if(!(nd>=dist[[R,C]])){dist[[R,C]]=nd;q.push([nd,R,C])}}}
+  return null}
 function startTurn(s){const a=analyze(s);s.boost=0;s.sh=Math.min(a.shMax,s.sh+(a.shN&&!(B&&B.hz==='ion')?a.shRg:0));each(s,m=>{if(m.cd>0)m.cd--});
   tierTurn(s);
   if(s.regen){let left=s.regen,got=0;each(s,m=>{if(left>0&&alive(m)&&m.hp<m.max){const h=Math.min(left,m.max-m.hp);m.hp+=h;left-=h;got+=h}});if(got&&B)log(`${B.foe.n} regenerates ${got} hull.`,'e')}}
@@ -2161,11 +2178,13 @@ async function doAction(A,D,side,kind,aim){
 }
 function volleySum(h0){const v=B.vs;B.vs=null;if(!v||!v.n)return;const d=Math.max(0,h0-analyze(B.p).hp-Math.max(0,B.p.sh));
   log(`Enemy volley: ${v.h}/${v.n} hit, ${!v.h?'all missed':d?d+' damage':'shields held'}.`,'e vs')}
+/* How often an enemy volley goes for the cockpit instead of a random part: never in the first fights, more the deeper you get. */
+const digOf=f=>f.armada?DIG.armada:f.ai<1?0:Math.min(DIG.max,DIG.base+DIG.step*(f.str||0)),DIG={base:.1,step:.02,max:.7,armada:.35};
 function aiChoose(){
   const a=analyze(B.e),ready=a.weps.filter(ok),ratio=a.hp/a.max;
   if(a.bays&&ratio<.6&&Math.random()<.4)return{kind:'repair'};
   if(!ready.length){const why=!a.weps.length?'no working weapons':a.weps.every(w=>T[w.t].w.ammo&&!(w.ammo>0))?'out of missiles':'weapons recharging';return{kind:a.bays&&ratio<.9?'repair':'evade',why}}
-  return{kind:'fire',aim:pickTarget(B.p,B.foe.ai,B.e)};
+  return{kind:'fire',aim:Math.random()<digOf(B.foe)&&digTarget(B.p,B.e)||pickTarget(B.p,B.foe.ai,B.e)};
 }
 async function act(kind){
   if(busy||!B||B.over)return;tutEvent('act');

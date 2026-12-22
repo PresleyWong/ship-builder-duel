@@ -25,9 +25,18 @@ and the game uses [Semantic Versioning](https://semver.org/):
 - The phone tutorial now explains aiming when a battle starts, instead of going quiet.
 - Keyboard focus no longer jumps back to the top of the page after you place a part, aim, buy something or finish a turn.
 - Dialogs and the title screen keep keyboard focus inside them and hand it back when they close.
+- Scrapping a damaged part and building it again no longer repairs it for free. The refund is now reduced by what the dock would
+  charge to repair the part, and the Scrap preview shows what you will get.
+- Strip hull no longer loses the Mk upgrades of Rare, Epic and Legendary parts.
 - Shortcuts no longer work behind the Sell dialog (pressing L used to start a fight), and Esc now closes it and the Settings menu.
 
 ### Changed
+- **Smarter enemies:** enemy ships now sometimes aim for the weakest route to your cockpit instead of a random part.
+  The first fights never do it, and it happens more often the deeper you get, so wall your cockpit in.
+- **Tougher contacts on the star map:** ordinary and elite enemies have about 50% more parts to build with,
+  and generated ships no longer start a fight with their cockpit exposed.
+- **Endless waves start harder:** the first waves are now about as strong as wave 10 used to be, and rejoin the old curve at wave 30.
+- **Warden Frigate:** 15% less hull and 10% less weapon damage, to balance its better aim.
 - **Easier to read:** locked pilot skills, prices you can't afford and greyed-out buttons are now readable instead of faded.
   Boss, captain and count badges use dark text on their bright colours.
 - **Battles fit the window on laptops and desktops:** Fire is always on screen, with no scrolling. Your plan sits under your ship,
