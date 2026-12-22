@@ -10,7 +10,46 @@ and the game uses [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Added
+- **Play with just the keyboard:** star map systems can now be picked with Tab and Enter. On the blueprint, arrow keys move
+  between squares and Enter uses the selected part. In battle, Tab goes straight to the enemy parts you can aim at.
+- **Enemies can surrender:** an enemy that goes two turns in a row with no working weapons gives up, and you get the full reward.
+  Before, a fight where both ships had lost their guns could only end in a retreat, which ended your run.
+- **Are you sure?** Retreat, New run on the title screen and "Abandon this run and start over" now ask before ending your run.
+- **Screen reader support:** blueprint squares give their position and state, star map systems say where they lead, selected parts
+  and tabs are announced, and battle results are read out as they happen.
+
+### Fixed
+- **Colour-blind mode:** tiered parts on the 3D ships use the colour-blind colours again. "In cargo" and unaffordable prices are
+  brighter, and the tier letters (R, E, L) have a dark backing so they stand out from the frame.
+- **Phones held sideways:** the full-screen battle now works in landscape, so Fire is always on screen (it used to be below it).
+  In the dry dock the ship and blueprint sit side by side, so the 3D view no longer fills the screen and blocks scrolling.
+- The phone tutorial now explains aiming when a battle starts, instead of going quiet.
+- Keyboard focus no longer jumps back to the top of the page after you place a part, aim, buy something or finish a turn.
+- Dialogs and the title screen keep keyboard focus inside them and hand it back when they close.
+- Scrapping a damaged part and building it again no longer repairs it for free. The refund is now reduced by what the dock would
+  charge to repair the part, and the Scrap preview shows what you will get.
+- Strip hull no longer loses the Mk upgrades of Rare, Epic and Legendary parts.
+- Shortcuts no longer work behind the Sell dialog (pressing L used to start a fight), and Esc now closes it and the Settings menu.
+
 ### Changed
+- **Smarter enemies:** enemy ships now sometimes aim for the weakest route to your cockpit instead of a random part.
+  The first fights never do it, and it happens more often the deeper you get, so wall your cockpit in.
+- **Tougher contacts on the star map:** ordinary and elite enemies have about 50% more parts to build with,
+  and generated ships no longer start a fight with their cockpit exposed.
+- **Endless waves start harder:** the first waves are now about as strong as wave 10 used to be, and rejoin the old curve at wave 30.
+- **Warden Frigate:** 15% less hull and 10% less weapon damage, to balance its better aim.
+- **Easier to read:** locked pilot skills, prices you can't afford and greyed-out buttons are now readable instead of faded.
+  Boss, captain and count badges use dark text on their bright colours.
+- **Battles fit the window on laptops and desktops:** Fire is always on screen, with no scrolling. Your plan sits under your ship,
+  the enemy plan under theirs, and the buttons and battle log in between. In short windows the ships stay clear of the health bars.
+- **Easier building on phones:** the parts rack is now a tray you swipe, right under the blueprint, instead of a long list far down
+  the page. It stays the same height however much cargo you collect, and a button jumps to your cargo. Pilot skills fold away.
+- **Bigger touch targets on phones:** blueprint squares, star map systems, the enemy plan, and small buttons and menus.
+- **Battle bars on phones** are labelled Hull, Shield and Evasion.
+- On tablets held upright, the parts rack also sits right under the blueprint.
+- **Shorter tiered tech list:** big ships no longer print every tiered part one by one. The dry dock shows one row of counts
+  (such as 7 Legendary, 12 Epic, 9 Rare) that opens into a grouped list when tapped, and the battle log uses the same counts.
 - **New ship models:** ships now have an angular armoured hull that follows your blueprint, with a raised plate for every part,
   a lit service belt, swept wings, tail fins and proper engine nozzles. Every part has a new, more detailed model,
   and enemy ships get forward-swept wings and a blunt prow so they are easy to tell apart.

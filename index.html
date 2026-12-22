@@ -36,7 +36,11 @@
    COLOUR cyanotype blue ground, white ink, signal yellow for selection and your ship, flare red-orange for the enemy
    TYPE Saira Condensed for titles and numbers + Barlow for text
    LAYOUT laptop: 3D bay over plan + specs on the left, parts rack right; battle: full-width 3D space scene, tactical plans and actions under it */
-:root{color-scheme:dark;--bg:#0b2a55;--bg2:#0f3568;--line:rgba(220,235,255,.16);--line2:rgba(220,235,255,.34);--ink:#eef5ff;--mute:#a9c1e4;--sel:#ffd23f;--foe:#ff5a36;--sh:#7fe0ff;--ok:#5df2b0;--pc:clamp(26px,calc((100vw - 64px)/9.4),46px);--tc:clamp(15px,calc((100vw - 84px)/19.5),32px)}
+:root{color-scheme:dark;--bg:#0b2a55;--bg2:#0f3568;--line:rgba(220,235,255,.16);--line2:rgba(220,235,255,.34);--ink:#eef5ff;--mute:#a9c1e4;--sel:#ffd23f;--foe:#ff5a36;--sh:#7fe0ff;--ok:#5df2b0;--pc:clamp(26px,calc((100vw - 64px)/9.4),46px);--tc:clamp(15px,calc((100vw - 84px)/19.5),32px);
+  /* text versions of red and green (the plain ones are for bars, borders and fills), greyed-out text, and dark ink for bright badges */
+  --foeT:#ff9d84;--okT:var(--ok);--off:#93abd0;--inkD:#160400;
+  /* tier colours: frame and glow (r,g,b), small icon, label background, label text. Colour-blind mode swaps these in body.cb; the 3D parts use TMET */
+  --t1:77,163,255;--t1g:#7cc0ff;--t1b:#2f6fd0;--t1i:#fff;--t2:180,107,255;--t2g:#d09bff;--t2b:#8a3fd6;--t2i:#fff;--t3:255,194,61;--t3g:#ffd35c;--t3b:#d79a12;--t3i:#1b1300}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 :root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -53,9 +57,9 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .chip b{font-size:22px}
 .chip.cr b{color:var(--sel)}
 .chip.snd{cursor:pointer;color:var(--ink);min-width:44px}
-.chip.snd[aria-pressed=true]{opacity:.6}
+.chip.snd.mut{opacity:.6}
 .dock{display:grid;gap:22px}
-@media(min-width:900px){.dock{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(min-width:900px) and (min-height:501px){.dock{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
 .panel{background:color-mix(in srgb,var(--bg2) 90%,transparent);border:1px solid var(--line2);border-radius:10px;padding:16px}
 @media(max-width:600px){.panel{padding:12px}}
 .panel h2{font-size:24px;margin-bottom:4px}
@@ -66,13 +70,14 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .view .tag3{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:rgba(3,12,28,.55);padding:2px 8px;border-radius:4px;z-index:2}
 .view .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
 .bench{display:grid;gap:14px;margin-top:14px;align-items:start}
-@media(min-width:620px){.bench{grid-template-columns:max-content minmax(0,1fr)}}
+@media(min-width:620px){.bench{grid-template-columns:max-content minmax(0,1fr)}.bench>#rack{grid-column:1/-1;grid-row:2}}
+.rackh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .plan{display:grid;grid-template-columns:repeat(9,var(--pc));grid-auto-rows:var(--pc);border:2px solid var(--line2);background:rgba(4,20,45,.4);width:max-content;margin:0 auto}
 .plan.tac{grid-template-columns:repeat(9,var(--tc));grid-auto-rows:var(--tc);border-width:1px}
 .cell{position:relative;border:1px dashed var(--line);background:none;padding:0;display:grid;place-items:center;transition:background .15s}
 .cell svg{width:80%;height:80%;overflow:visible}
 .cell.mod{border:1px solid var(--line2);background:rgba(255,255,255,.07)}
-.cell:hover{background:rgba(255,210,63,.14)}
+button.cell:hover{background:rgba(255,210,63,.14)}
 .cell.off svg{opacity:.35}
 .cell.off::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,90,54,.4) 5px 7px)}
 .cell.loose{outline:2px solid var(--foe);outline-offset:-3px}
@@ -88,7 +93,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .specs div{background:var(--bg2);padding:7px 10px}
 .specs span{display:block;color:var(--mute);font-size:13px}
 .specs b{font:700 22px/1.1 "Saira Condensed",sans-serif;white-space:nowrap}
-.specs b.bad{color:var(--foe)}
+.specs b.bad{color:var(--foeT)}
 .warn{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
 .warn li{padding:6px 10px;border-left:3px solid var(--foe);background:rgba(255,90,54,.12)}
 .warn li.okay{border-color:var(--ok);background:rgba(93,242,176,.1)}
@@ -99,7 +104,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .part small{color:var(--mute);font-size:13px;line-height:1.2;align-self:start}
 .part:hover{border-color:var(--ink)}
 .part.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel) inset;background:#123e78}
-.part.poor small{color:var(--foe)}
+.part.poor small{color:var(--foeT)}
 .detail{margin:12px 0 0;min-height:3em;color:var(--mute);font-size:15px}
 .detail b{color:var(--ink)}
 .foe{margin-top:14px;border-top:1px solid var(--line2);padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center}
@@ -111,22 +116,23 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .mode{margin-top:14px;padding:10px 12px;border:1px dashed var(--line2);border-radius:8px;font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .mode b{color:var(--ink)}
 .mode .btn{min-height:38px;padding:0 14px;font-size:15px}
-.boss{display:inline-block;background:var(--foe);color:#fff;border-radius:4px;padding:0 6px;font-size:13px;font-weight:700;vertical-align:middle;margin-left:6px}
+.boss{display:inline-block;background:var(--foe);color:var(--inkD);border-radius:4px;padding:0 6px;font-size:13px;font-weight:700;vertical-align:middle;margin-left:6px}
 .mopts{display:grid;gap:8px;margin:14px 0 4px}
 .mopts .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;min-height:56px}
 .mopts .btn small{color:var(--mute);font-weight:400;font-size:14px}
-.part small.free,.part .free{color:var(--ok)}
+.part small.free,.part .free{color:var(--okT)}
 .hz{display:inline-block;border:1px solid #ffb347;color:#ffd59a;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;margin:2px 4px 0 0}
 .smap{margin-top:14px;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:rgba(4,20,45,.35)}
 .smap h3{margin:0;font-size:22px}.smap>p{margin:2px 0 6px;color:var(--mute);font-size:14px}
-.smap svg{width:100%;height:auto;display:block}
+.smap svg{width:100%;height:auto;display:block;overflow:visible}
 .smap line{stroke:rgba(220,235,255,.28);stroke-width:2;stroke-dasharray:5 5}.smap line.walk{stroke:var(--sel);stroke-dasharray:none;stroke-width:3}
 .nd .b{fill:#0d2a52;stroke:rgba(220,235,255,.55);stroke-width:2}
 .nd text{fill:#eef5ff;font:700 17px sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .nd.fight .b{stroke:#ff8a6b}.nd.elite .b,.nd.armada .b{stroke:#ff5a36;fill:#3a1420}.nd.event .b{stroke:#7fe0ff}.nd.shop .b{stroke:#c77dff}
-.nd.done{opacity:.45}.nd.here .b{stroke:var(--sel);stroke-width:4;opacity:1}
+.nd.done{opacity:.6}.nd.here .b{stroke:var(--sel);stroke-width:4;opacity:1}
 .nd.reach{cursor:pointer}.nd .ring{fill:none;stroke:none}.nd.reach .ring{stroke:var(--sel);stroke-width:2;animation:pulse 1.2s infinite}
 .nd.sel .ring{stroke:var(--sel);stroke-width:4;fill:rgba(255,210,63,.18);animation:none}
+.nd .fr{display:none;fill:none;stroke:#fff;stroke-width:3}.nd:focus{outline:none}.nd:focus-visible .fr{display:block}
 @keyframes pulse{50%{opacity:.2}}
 .smap .lg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mute)}
 .arena::before,.arena::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:4;transition:height .35s;pointer-events:none}
@@ -149,19 +155,20 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .plan.tac .cell .mk{font-size:8px;padding:0 2px}
 .mk.rare{background:#13867f}.mk.epic{background:#eef3f8;color:#14202e;box-shadow:0 0 6px #fff}
 .tag.rare{background:#2f6fd0}.tag.epic{background:#8a3fd6;box-shadow:0 0 6px #c77dff}
-.tag.t1{background:#2f6fd0}.tag.t2{background:#8a3fd6;box-shadow:0 0 6px #b46bff}.tag.t3{background:#d79a12;color:#1b1300;box-shadow:0 0 8px #ffc23d}
-.cell.t1{box-shadow:inset 0 0 0 2px #4da3ff,inset 0 0 12px #4da3ff}
-.cell.t2{box-shadow:inset 0 0 0 2px #b46bff,inset 0 0 12px #b46bff}
-.cell.t3{box-shadow:inset 0 0 0 2px #ffc23d,inset 0 0 16px #ffc23d}
+.tag.t1{background:var(--t1b);color:var(--t1i)}.tag.t2{background:var(--t2b);color:var(--t2i);box-shadow:0 0 6px rgb(var(--t2))}.tag.t3{background:var(--t3b);color:var(--t3i);box-shadow:0 0 8px rgb(var(--t3))}
+.cell.t1{box-shadow:inset 0 0 0 2px rgb(var(--t1)),inset 0 0 12px rgb(var(--t1))}
+.cell.t2{box-shadow:inset 0 0 0 2px rgb(var(--t2)),inset 0 0 12px rgb(var(--t2))}
+.cell.t3{box-shadow:inset 0 0 0 2px rgb(var(--t3)),inset 0 0 16px rgb(var(--t3))}
 .cell .tg{position:absolute;left:2px;bottom:1px;font-size:11px;line-height:1;pointer-events:none}
 .plan.tac .cell .tg{font-size:8px}
-.tg.t1{color:#7cc0ff}.tg.t2{color:#d09bff}.tg.t3{color:#ffd35c;text-shadow:0 0 4px #ffc23d}
-.part.tier.t1{border-color:#4da3ff;box-shadow:0 0 10px rgba(77,163,255,.5)}
-.part.tier.t2{border-color:#b46bff;box-shadow:0 0 12px rgba(180,107,255,.6)}
-.part.tier.t3{border-color:#ffc23d;box-shadow:0 0 16px rgba(255,194,61,.7)}
-.offer.t3 b{color:#ffd35c}
-#warn li.tierli{color:#cfe0f7}
-.trait.tt{border-color:#b46bff;color:#e2c6ff}
+.tg.t1{color:var(--t1g)}.tg.t2{color:var(--t2g)}.tg.t3{color:var(--t3g);text-shadow:0 0 4px rgb(var(--t3))}
+.part.tier.t1{border-color:rgb(var(--t1));box-shadow:0 0 10px rgba(var(--t1),.5)}
+.part.tier.t2{border-color:rgb(var(--t2));box-shadow:0 0 12px rgba(var(--t2),.6)}
+.part.tier.t3{border-color:rgb(var(--t3));box-shadow:0 0 16px rgba(var(--t3),.7)}
+.offer.t3 b{color:var(--t3g)}
+#warn li.tierli{color:#cfe0f7;border-color:var(--line);background:rgba(127,224,255,.07)}.tierli summary{cursor:pointer;padding:3px 0;line-height:1.7}.tierli summary .tag{margin:0 0 0 3px}.tierli p .tag{margin:0 2px 0 0}.tierli p{margin:6px 0 4px;font-size:14px;line-height:1.45}
+@media (max-width:699px),(max-height:500px){.tierli summary{padding:9px 0}}
+.trait.tt{border-color:rgb(var(--t2));color:#e2c6ff}
 .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;margin-left:4px;background:#55606f}
 .esk{margin:4px 0 6px}.esk>small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1px}
 .ek{display:inline-block;border:1px solid #6fd3ff;color:#c9efff;border-radius:4px;padding:1px 6px;font-size:12px;margin:2px 4px 0 0;line-height:1.35}.ek b{font-weight:700}.ek i{font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin:0 2px 0 5px}
@@ -187,7 +194,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .sn small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .sn .pip{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--bc);margin-right:3px;vertical-align:middle}
 .sn .pip.on{background:var(--bc);box-shadow:0 0 6px var(--bc)}
-.sn.lock{opacity:.45}.sn.can{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc) inset}.sn.max{border-color:var(--bc);background:#0e2c56}
+.sn.lock{color:var(--off);background:rgba(10,36,72,.45);border-style:dashed}.sn.lock small{color:var(--off)}.sn.lock .pip{opacity:.5}.sn.can{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc) inset}.sn.max{border-color:var(--bc);background:#0e2c56}
 .br .sn+.sn::before{content:'';position:absolute;left:18px;top:-8px;width:2px;height:7px;background:var(--bc);opacity:.6}
 .br .anote{font-size:12px;color:var(--mute)}.br .anote b{color:var(--bc)}
 .br .btn{min-height:36px;font-size:13px;padding:0 8px}
@@ -201,7 +208,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .perks{width:100%;font-size:14px}.perks span{display:inline-block;background:rgba(93,242,176,.14);border:1px solid var(--ok);color:var(--ink);border-radius:4px;padding:0 6px;margin:2px 4px 0 0}
 .btn{min-height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--line2);background:#0a2448;font-weight:700}
 .btn:hover:not(:disabled){border-color:var(--ink)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled{cursor:not-allowed}
 .btn.go{background:var(--sel);color:#14213a;border-color:var(--sel);flex:1 1 160px;font-family:"Saira Condensed",sans-serif;font-size:22px}
 .btn.go.red{background:var(--foe);border-color:var(--foe);color:#fff}
 .arena{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#02060f;aspect-ratio:4/5;max-height:78vh;width:100%;touch-action:none}
@@ -217,7 +224,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .bar div{height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;transition:width .3s}
 .bar b{font-family:"Saira Condensed",sans-serif;font-size:15px;white-space:nowrap}
-@media(max-width:520px){.bar{grid-template-columns:1fr max-content}.bar span{display:none}.hud3 h3{font-size:18px}}
+@media(max-width:520px){.bar{grid-template-columns:3.5em 1fr max-content;gap:5px;line-height:1.25}.bar span{font-size:12px;text-shadow:0 1px 3px #000}.hud3 h3{font-size:18px}}
 .floats{position:absolute;inset:0;pointer-events:none;z-index:3}
 .aimr{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
 .aimr i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:2px solid #ffd23f;border-radius:50%;box-shadow:0 0 12px #ffd23f,inset 0 0 8px rgba(255,210,63,.5);animation:aimp 1.1s ease-in-out infinite}
@@ -228,7 +235,7 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 @keyframes aimp{50%{transform:scale(.84);opacity:.75}}
 @media(prefers-reduced-motion:reduce){.aimr i{animation:none}}
 .float{position:absolute;pointer-events:none;font:700 22px/1 "Saira Condensed",sans-serif;transform:translate(-50%,-50%);animation:up 1s forwards;paint-order:stroke;-webkit-text-stroke:3px #06183a;white-space:nowrap}
-.float.dmg{color:#fff}.float.miss{color:var(--mute);font-size:17px}.float.shd{color:var(--sh)}.float.heal{color:var(--ok)}.float.boom{color:var(--foe);font-size:26px}
+.float.dmg{color:#fff}.float.miss{color:var(--mute);font-size:17px}.float.shd{color:var(--sh)}.float.heal{color:var(--okT)}.float.boom{color:var(--foe);font-size:26px}
 @keyframes up{to{transform:translate(-50%,-180%);opacity:0}}
 .tacs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .tacs>div{min-width:0}
@@ -247,12 +254,14 @@ h1,h2,h3{font-family:"Saira Condensed",Barlow,sans-serif;font-weight:700;letter-
 .shake{animation:shake .32s}
 @keyframes shake{20%{transform:translate(-5px,2px)}50%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
 .detail .sellb{display:inline-block;margin:8px 0 0;min-height:36px;padding:0 14px;font-size:14px}
-#sellc .mopts{grid-template-columns:1fr 1fr}#sellc .mopts .btn{align-items:center;text-align:center;min-height:46px}
+#ask{z-index:48}#ask .mopts{grid-template-columns:1fr 1fr}#ask .mopts .btn{align-items:center;justify-content:center;text-align:center;min-height:46px}
 .modal{position:fixed;inset:0;background:rgba(3,14,32,.72);display:grid;place-items:center;padding:16px;z-index:9}
 .modal .panel{max-width:440px;width:100%;text-align:center;padding:26px}
 .modal h2{font-size:44px}
 .modal p{color:var(--mute)}
 .foot{margin-top:22px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#say{top:0;left:0}#dockh:focus,#battle:focus,#bcard:focus{outline:none}body.inbattle #newgame{display:none}
 .link{background:none;border:none;color:var(--mute);text-decoration:underline;padding:0;font-size:13px}
 @media(prefers-reduced-motion:reduce){.float,.shake{animation-duration:.01s}}
 
@@ -317,7 +326,7 @@ body.tmode{overflow:hidden}
 .setp[hidden]{display:none}
 .setp button{background:none;border:0;color:var(--ink);text-align:left;padding:10px 12px;border-radius:6px;font:inherit;cursor:pointer}
 .setp button:hover:not(:disabled),.setp button:focus-visible{background:rgba(127,224,255,.14)}
-.setp button:disabled{opacity:.4;cursor:not-allowed}
+.setp button:disabled{color:var(--off);border-style:dashed;cursor:not-allowed}
 .setp small{padding:4px 12px 6px;color:var(--mute);font-size:12px}
 @media (prefers-reduced-motion:reduce){.tl1,.tl2,.tsub,.tmenu,.spanel *{animation:none!important;opacity:1!important}.tpress,.tut-hi{animation:none}}
 
@@ -360,11 +369,9 @@ body.tmode{overflow:hidden}
 .krow button{min-width:74px;min-height:30px;border-radius:4px;border:1px solid var(--line2);background:#061a36;color:var(--ink);font:700 13px ui-monospace,Menlo,monospace}.krow button.cap{border-color:var(--sel);color:var(--sel);animation:tpulse 1s infinite}
 .sets .note{color:var(--mute);font-size:13px;margin:4px 0 0}
 .cxt.ach{right:auto;left:50%;transform:translate(-50%,-180%);border-color:var(--sel);box-shadow:0 0 22px rgba(255,210,63,.4),0 10px 30px rgba(0,0,0,.4)}.cxt.ach.on{transform:translate(-50%,0)}.cxt.ach i{background:var(--sel);color:#2a1d00}.cxt.ach b{color:var(--sel)}body:has(#ovl:not([hidden])) .cxt,body:has(#codex:not([hidden])) .cxt{top:auto;bottom:16px}body:has(#ovl:not([hidden])) .cxt.ach:not(.on),body:has(#codex:not([hidden])) .cxt.ach:not(.on){transform:translate(-50%,180%)}
-body.cb{--ok:#009E73;--foe:#D55E00}
-.cb .cell.t1{box-shadow:inset 0 0 0 2px #56B4E9,inset 0 0 12px #56B4E9}.cb .cell.t2{box-shadow:inset 0 0 0 2px #CC79A7,inset 0 0 12px #CC79A7}.cb .cell.t3{box-shadow:inset 0 0 0 2px #F0E442,inset 0 0 16px #F0E442}
-.cb .tg{font-size:0!important}.cb .tg::after{font:700 10px/1 Barlow,sans-serif}.cb .tg.t1::after{content:'R';color:#56B4E9}.cb .tg.t2::after{content:'E';color:#CC79A7}.cb .tg.t3::after{content:'L';color:#F0E442}
-.cb .tag.t1{background:#0072B2}.cb .tag.t2{background:#CC79A7;color:#1a0010}.cb .tag.t3{background:#F0E442;color:#1b1300}
-.cb .part.tier.t1{border-color:#56B4E9;box-shadow:0 0 10px rgba(86,180,233,.5)}.cb .part.tier.t2{border-color:#CC79A7;box-shadow:0 0 12px rgba(204,121,167,.6)}.cb .part.tier.t3{border-color:#F0E442;box-shadow:0 0 16px rgba(240,228,66,.6)}
+body.cb{--ok:#009E73;--foe:#D55E00;--foeT:#ff9c57;--okT:#3fdcae;
+  --t1:86,180,233;--t1g:#56B4E9;--t1b:#0072B2;--t2:204,121,167;--t2g:#CC79A7;--t2b:#CC79A7;--t2i:#1a0010;--t3:240,228,66;--t3g:#F0E442;--t3b:#F0E442}
+.cb .tg{font-size:0!important}.cb .tg::after{display:block;font:700 10px/1 Barlow,sans-serif;padding:1px 2px;border-radius:2px;background:#061730;text-shadow:none}.cb .plan.tac .cell .tg{left:1px;bottom:4px}.cb .plan.tac .tg::after{font-size:8px;padding:0 1px}.cb .tg.t1::after{content:'R'}.cb .tg.t2::after{content:'E'}.cb .tg.t3::after{content:'L'}
 .cb .float.dmg.onp{color:#E69F00}.cb .float.crit{color:#F0E442!important}
 .cb .bark.warn{border-color:#E69F00}.cb .bark.warn b{background:#E69F00;color:#1a0f00}.cb .bark.good{border-color:#56B4E9}.cb .bark.good b{background:#56B4E9;color:#03101a}
 .cb .hpb i.lo{background:repeating-linear-gradient(90deg,#D55E00 0 3px,#1a0600 3px 4px)}
@@ -387,14 +394,14 @@ body.cb{--ok:#009E73;--foe:#D55E00}
 .bcin img{width:min(34vw,220px);height:min(34vw,220px);border-radius:6px;border:2px solid var(--bc,#ff5a36);box-shadow:0 0 40px color-mix(in srgb,var(--bc,#ff5a36) 55%,transparent);flex:none;animation:bimg .6s .1s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes bimg{from{opacity:0;transform:scale(1.3) rotate(-4deg)}}
 .bct{min-width:0;animation:pin .6s .3s cubic-bezier(.2,.8,.2,1) both}
-.bcl{display:inline-block;font:700 14px/1 "Saira Condensed",sans-serif;letter-spacing:.3em;padding:5px 10px 5px 13px;background:var(--bc,#ff5a36);color:#fff;border-radius:2px;margin-bottom:10px}
+.bcl{display:inline-block;font:700 14px/1 "Saira Condensed",sans-serif;letter-spacing:.3em;padding:5px 10px 5px 13px;background:var(--bc,#ff5a36);color:var(--inkD);border-radius:2px;margin-bottom:10px}
 .bct small{display:block;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 .bct h2{font-size:clamp(34px,7vw,64px);text-transform:uppercase;letter-spacing:.02em;line-height:.95;margin:4px 0 6px;text-shadow:0 0 24px var(--bc,#ff5a36)}
 .bct p{margin:0;color:#ffd6cc;font-size:17px}
 .bct q{display:block;margin-top:14px;font-style:italic;color:#fff;font-size:18px;line-height:1.35;border-left:3px solid var(--bc,#ff5a36);padding-left:12px}
 .bcskip{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.1em;text-transform:uppercase}
 @media(max-width:600px){.bcin{flex-direction:column;text-align:center;gap:14px}.bct q{border-left:0;padding:0}}
-.cxn{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--foe);color:#fff;font:700 12px/1 Barlow,sans-serif;vertical-align:2px}
+.cxn{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--foe);color:var(--inkD);font:700 12px/1 Barlow,sans-serif;vertical-align:2px}
 .cxt{position:fixed;right:16px;top:16px;z-index:50;display:flex;gap:10px;align-items:center;max-width:min(340px,calc(100vw - 32px));padding:10px 14px 10px 12px;border:1px solid var(--hud);border-radius:4px;background:rgba(4,22,46,.94);box-shadow:0 0 20px rgba(127,224,255,.35),0 10px 30px rgba(0,0,0,.4);cursor:pointer;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
 .cxt.on{transform:none}
 .cxt i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:3px;background:var(--hud);color:#04162e;font:700 17px/1 "Saira Condensed",sans-serif;font-style:normal}
@@ -427,8 +434,8 @@ body{background:radial-gradient(ellipse 90% 50% at 50% -8%,rgba(40,110,200,.55),
 .chip.snd:hover{border-color:var(--hud);box-shadow:0 0 12px rgba(127,224,255,.35)}
 .panel{position:relative;border-radius:5px;border-color:var(--hudl);background:linear-gradient(180deg,rgba(18,56,108,.94),rgba(9,32,66,.94));box-shadow:0 12px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06)}
 .panel::before{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:5px;opacity:.9;background:linear-gradient(var(--hud),var(--hud)) top left/20px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) top left/2px 20px no-repeat,linear-gradient(var(--hud),var(--hud)) bottom right/20px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) bottom right/2px 20px no-repeat}
-.panel>h2{display:flex;align-items:center;gap:9px;text-transform:uppercase;letter-spacing:.06em;font-size:22px}
-.panel>h2::before{content:"";flex:none;width:8px;height:8px;background:var(--hud);transform:rotate(45deg);box-shadow:0 0 8px var(--hud)}
+.panel>h2,.rackh>h2{display:flex;align-items:center;gap:9px;text-transform:uppercase;letter-spacing:.06em;font-size:22px}
+.panel>h2::before,.rackh>h2::before{content:"";flex:none;width:8px;height:8px;background:var(--hud);transform:rotate(45deg);box-shadow:0 0 8px var(--hud)}
 .modal .panel>h2{display:block}.modal .panel>h2::before{display:none}
 .hint{font-size:14px}
 .btn{border-radius:4px;background:linear-gradient(180deg,#133a6c,#0a2448);border-color:rgba(127,224,255,.32);transition:transform .08s,border-color .15s,box-shadow .15s}
@@ -436,7 +443,10 @@ body{background:radial-gradient(ellipse 90% 50% at 50% -8%,rgba(40,110,200,.55),
 .btn:active:not(:disabled){transform:translateY(1px) scale(.985)}
 .btn.go{background:linear-gradient(180deg,#ffe67f,#ffc21f);border-color:#ffd23f;color:#13203a;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 0 18px rgba(255,200,40,.22),inset 0 1px 0 rgba(255,255,255,.55)}
 .btn.go:hover:not(:disabled){border-color:#fff;box-shadow:0 0 24px rgba(255,200,40,.5),inset 0 1px 0 rgba(255,255,255,.55)}
-.btn.go.red{background:linear-gradient(180deg,#ff7d60,#e5432a);color:#fff}
+.btn.go.red{background:linear-gradient(180deg,#d23c22,#b02a14);border-color:#ff7d60;color:#fff;box-shadow:none}
+/* greyed out, but still readable: these buttons carry prices and reasons */
+.btn:disabled{background:rgba(8,28,58,.75);border-color:var(--line);color:var(--off);box-shadow:none}
+.btn.go:disabled{background:linear-gradient(180deg,#5a522f,#4a4224);border-color:#7d703c;color:#efe0a6}
 .btn small{text-transform:none;letter-spacing:0}
 .part{border-radius:4px;background:linear-gradient(180deg,#0f2f5c,#0a2448);border-color:rgba(127,224,255,.22);transition:transform .12s,border-color .15s,box-shadow .15s}
 .part:hover{transform:translateY(-1px);border-color:var(--hud);box-shadow:0 5px 14px rgba(0,0,0,.3),0 0 10px rgba(127,224,255,.2)}
@@ -490,25 +500,53 @@ body{background:radial-gradient(ellipse 90% 50% at 50% -8%,rgba(40,110,200,.55),
 .bark{position:absolute;left:50%;bottom:12px;z-index:5;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:7px 14px 7px 10px;border:1px solid var(--hud);border-radius:4px;background:repeating-linear-gradient(0deg,rgba(127,224,255,.06) 0 2px,transparent 2px 4px),rgba(4,22,46,.86);color:#e8fbff;font:600 16px/1.25 Barlow,sans-serif;box-shadow:0 0 18px rgba(127,224,255,.35);pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.2)}
 .bark.on{opacity:1;transform:translate(-50%,0)}
 .bark b{flex:none;font:700 11px/1 "Saira Condensed",sans-serif;letter-spacing:.14em;color:#04162e;background:var(--hud);padding:3px 6px;border-radius:2px}
-.bark.warn{border-color:#ff6a4d;box-shadow:0 0 20px rgba(255,90,54,.45)}.bark.warn b{background:#ff6a4d;color:#fff}
+.bark.warn{border-color:#ff6a4d;box-shadow:0 0 20px rgba(255,90,54,.45)}.bark.warn b{background:#ff6a4d;color:var(--inkD)}
 .bark.good{border-color:var(--ok);box-shadow:0 0 18px rgba(93,242,176,.35)}.bark.good b{background:var(--ok)}
 .bark span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:520px){.bark{font-size:14px;padding:6px 10px 6px 8px}}
 .arena.cine .bark{bottom:13%}
-.setp button[aria-pressed=true]{color:var(--ok)}
+.setp button[aria-pressed=true]{color:var(--okT)}
 @media(prefers-reduced-motion:reduce){.enter .panel,.enter .arena,.enter .tacs,.enter .console,.modal,.modal .panel,.log li:first-child{animation:none}.xfade{display:none}.hurt.on,.hurt.fl{animation-duration:.01s}}
+/* ---- tablets and computers: the whole battle fits the window. The 3D scene takes the height that is left, so Fire is always on screen ---- */
+@media(min-width:700px) and (min-height:501px){
+  body.inbattle .wrap{display:flex;flex-direction:column;height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-block:12px}
+  body.inbattle .top{align-items:center;margin-bottom:10px}body.inbattle .top h1{font-size:32px}
+  body.inbattle .foot{display:none}
+  #battle{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #battle .arena{flex:0 1 auto;min-height:200px;max-height:none}
+  #battle .tacs,#battle .console{flex:none}
+  #ptac,#etac{--tc:clamp(24px,min(3.6vh,2.6vw),32px)}
+}
+/* wide enough for one row: your plan under your ship, the enemy plan under theirs, the controls in between */
+@media(min-width:900px) and (min-height:501px),(min-width:700px) and (min-height:501px) and (max-height:840px){
+  #battle{display:grid;grid-template:"arena arena arena" minmax(240px,auto) "own ctl foe" auto/auto minmax(0,1fr) auto;align-content:start;gap:12px 16px}
+  #battle .arena{grid-area:arena;align-self:stretch}
+  #battle .tacs{display:contents}.tacs>div:first-child{grid-area:own}.tacs>div:last-child{grid-area:foe}
+  #battle .console{grid-area:ctl;margin:0;display:flex;flex-direction:column}
+  /* two lines are always reserved for the hint: if this row changed height, the 3D scene would resize mid-fight */
+  #battle .tinfo{line-height:1.4;min-height:calc(2.8em + 8px)}
+  #battle .log{flex:1 1 0;min-height:4.8em;max-height:none;margin-top:8px}
+}
+@media(min-width:700px) and (max-width:1199px) and (min-height:501px){#battle .acts{gap:6px}#battle .acts .btn{padding:0 4px;font-size:15px}#battle .acts .btn.go{font-size:20px}}
+@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:840px){#battle .tinfo{min-height:calc(4.2em + 8px)}}
+@media(min-width:700px) and (max-width:899px) and (min-height:501px) and (max-height:840px){
+  body.inbattle .top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #battle{column-gap:12px}#ptac{--tc:17px}#etac{--tc:24px}
+  #battle .tinfo{font-size:14px}#battle .acts .btn{font-size:14px;line-height:1.15}
+}
 /* ---- phones: full-screen battle (from 1.2.0). The 3D scene fills the screen, controls float over the bottom ---- */
 .brow{display:none}
 .pbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(3,12,28,.7);border:1px solid var(--line2);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;min-height:30px;color:var(--ink)}
-.pbtn[aria-pressed=true]{border-color:var(--sel)}
-@media(max-width:699px){
+.pbtn[aria-pressed=true],.pbtn.mut{border-color:var(--sel)}
+@media (max-width:699px),(max-height:500px){
   body.inbattle{overflow:hidden}
   body.inbattle .top,body.inbattle .foot{display:none}
   #battle{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;background:#02060f}
   #battle .arena{position:absolute;inset:0;height:auto;max-height:none;aspect-ratio:auto;border:0;border-radius:0;animation:none}
   #battle .arena::before,#battle .arena::after{border:0}
   .hud3{padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 18px max(10px,env(safe-area-inset-left,0px))}
-  #battle .bark{bottom:auto;top:calc(96px + env(safe-area-inset-top,0px))}
+  #battle .bars{line-height:1.25}
+  #battle .bark{bottom:auto;top:calc(100px + env(safe-area-inset-top,0px))}
   #battle .cineT{bottom:auto;top:38%}
   body.inbattle .cxt{top:calc(140px + env(safe-area-inset-top,0px))}
   body.inbattle .cxt.ach{top:calc(206px + env(safe-area-inset-top,0px));opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .25s}
@@ -526,7 +564,41 @@ body{background:radial-gradient(ellipse 90% 50% at 50% -8%,rgba(40,110,200,.55),
   #battle .acts .btn.go{font-size:19px}
   #battle .acts .btn small{font-size:11px;margin-top:2px}
   #battle .acts2{order:5;flex-wrap:nowrap;overflow-x:auto;margin-top:6px}
-  #battle .acts2 .btn{flex:1 0 auto;min-height:38px;font-size:13px;white-space:nowrap}
+  #battle .acts2 .btn{flex:1 0 auto;min-height:44px;font-size:13px;white-space:nowrap}
+  /* your own plan is only for reading, so the enemy plan gets the room: its squares are what you tap */
+  #battle .tacs{grid-template-columns:auto minmax(0,1fr)}
+  #ptac{--tc:14px}#etac{--tc:clamp(17px,calc((100vw - 162px)/var(--n,9)),40px)}
+}
+/* ---- phones: dry dock. A parts tray under the blueprint that never gets taller ---- */
+@media (max-width:699px),(max-height:500px){
+  .top{gap:8px;margin-bottom:14px}.hud{gap:6px}.chip{padding:5px 9px;font-size:16px}.chip b{font-size:19px}
+  .bench{grid-template-columns:minmax(0,1fr)}
+  .rackh{min-height:36px;margin-bottom:4px}.rackh h2{margin:0}
+  .parts{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;margin:0 -12px;padding:3px 12px 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 12px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .part{min-width:134px;grid-template-columns:38px auto;justify-content:start;gap:0 8px;min-height:54px;padding:5px 10px 5px 6px;scroll-snap-align:start}
+  .part img,.part svg,.part .thfb{width:38px;height:38px}.part b{font-size:14px;white-space:nowrap}.part small{font-size:12px;white-space:nowrap}
+  .detail{margin-top:4px;min-height:4.5em;font-size:14px}
+  .skills summary{cursor:pointer;padding:11px 0}.skills summary h3{display:inline;margin:0}.skills summary span{color:var(--mute);font-size:14px;margin-left:6px}.skills summary span.has{color:var(--sel);font-weight:700}
+  .pbtn{position:relative;min-height:36px}.pbtn::after{content:"";position:absolute;inset:-4px 0}
+}
+@media(max-width:619px){#bgrid{--pc:clamp(26px,calc((100vw - max(8vw,32px) - 30px)/var(--n,9)),46px)}}
+/* fingers need 44px, whatever the screen size */
+@media (max-width:699px),(max-height:500px),(pointer:coarse){
+  .chip.snd,.btn,.sw,.cxtabs button,.krow button,.setp button,.tip .btn,.cxhead .btn,.mode .btn,.br .btn,.offer .btn,.lrow .btn,.expand .btn,#respec,#bpn,#sellb,.bp .btn,.seg button,.cxlist button,.tgl button,.srow input[type=range]{min-height:44px}
+  .link,.install{min-height:44px;padding-inline:4px}.lab summary{padding:11px 0}
+}
+/* ---- phones held sideways: ship and blueprint side by side, and a shallow battle console ---- */
+@media(max-height:500px) and (min-width:560px){
+  .dock>.panel:first-child{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px 14px;align-items:start}
+  .dock>.panel:first-child>*,.bench>*{grid-column:1/-1;margin:0}
+  .bench{display:contents}.dock>.panel:first-child>.view{grid-column:1;aspect-ratio:auto;align-self:stretch;min-height:180px}
+  .bench>#bgrid{grid-column:2;--pc:clamp(26px,calc((100vh - 60px)/var(--rows,5)),40px)}.bench>#rack{grid-row:auto}
+  .parts{grid-template-rows:repeat(2,auto)}.detail{min-height:3em}
+  .foe{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  #battle .console{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;padding-top:14px}
+  #battle .tinfo,#battle .acts,#battle .acts2{grid-column:1/-1}#battle .tinfo{-webkit-line-clamp:1;line-clamp:1;margin-bottom:4px}
+  #battle .brow,#battle .log{margin-bottom:4px}#battle .log{align-self:center}#battle .acts .btn{min-height:48px}
+  #battle .tacs{grid-template-columns:1fr 1fr}#ptac,#etac{--tc:24px}
 }
 </style>
 <div id="loader" class="loader" role="status" aria-live="polite"><div class="lbox"><div class="llogo"><span>SHIP BUILDER</span><b>DUEL</b></div><div class="lbar"><i id="lbarI"></i></div><div class="lmeta"><span id="lmsg">Starting the engines</span><span id="lpct">0%</span></div><p id="ltip" class="ltip"></p></div></div>
@@ -537,26 +609,28 @@ window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.widt
 <div class="wrap">
   <header class="top">
     <h1>Ship Builder Duel</h1>
-    <div class="hud"><span class="chip" id="prog">Contact <b id="lvl">1</b>/5</span><span class="chip" id="bestc" hidden></span><span class="chip cr"><b id="cr">0</b> cr</span><button id="snd" class="chip snd" aria-pressed="false" title="Sound on or off"></button><button id="mus" class="chip snd" aria-pressed="false" title="Music on or off"></button><button id="cxb" class="chip snd" title="Codex">Codex<i id="cxn" class="cxn" hidden></i></button><button id="setb" class="chip snd" aria-expanded="false" aria-haspopup="true" title="Settings">Settings</button><div id="setp" class="setp" hidden><button data-s="tut">Replay tutorial</button><button data-s="story">Replay intro story</button><button data-s="rec">Pilot record and achievements</button><button data-s="hangar">Ship hangar</button><button data-s="codex">Open the codex</button><button data-s="gset">Game settings</button><button data-s="title">Back to title screen</button><small id="setn" hidden>Available after this fight.</small></div></div>
+    <div class="hud"><span class="chip" id="prog">Contact <b id="lvl">1</b>/5</span><span class="chip" id="bestc" hidden></span><span class="chip cr"><b id="cr">0</b> cr</span><button id="snd" class="chip snd" title="Sound on or off"></button><button id="mus" class="chip snd" title="Music on or off"></button><button id="cxb" class="chip snd" title="Codex">Codex<i id="cxn" class="cxn" hidden></i></button><button id="setb" class="chip snd" aria-expanded="false" aria-controls="setp" title="Settings">Settings</button><div id="setp" class="setp" hidden><button data-s="tut">Replay tutorial</button><button data-s="story">Replay intro story</button><button data-s="rec">Pilot record and achievements</button><button data-s="hangar">Ship hangar</button><button data-s="codex">Open the codex</button><button data-s="gset">Game settings</button><button data-s="title">Back to title screen</button><small id="setn" hidden>Available after this fight.</small></div></div>
   </header>
 
   <section id="build" class="dock">
     <div class="panel">
-      <h2>Dry dock</h2>
+      <h2 id="dockh" tabindex="-1">Dry dock</h2>
       <p class="hint">Pick a part, then tap a cell on the blueprint. The ship is built in 3D as you go; drag it to spin. Parts must link to the cockpit, and anything buried behind other parts can't be shot until its cover is gone.</p>
       <div class="view" id="bview"><div class="holo" id="holo" hidden></div><span class="tag3">Drag to spin · nose points right on the plan</span></div>
       <div class="bench">
-        <div id="bgrid" class="plan"></div>
+        <div id="bgrid" class="plan" role="group" aria-label="Blueprint, nose to the right. Arrow keys move between squares."></div>
         <div><div id="specs" class="specs"></div><ul id="warn" class="warn"></ul></div>
       </div>
       <div id="expand" class="expand" hidden></div>
       <div id="skills" class="skills"></div>
     </div>
     <div class="panel">
-      <h2>Parts rack</h2>
-      <div id="parts" class="parts"></div>
-      <p id="detail" class="detail"></p>
-      <div id="starmap" class="smap" hidden></div>
+      <div id="rack">
+        <div class="rackh"><h2>Parts rack</h2><button id="cargob" class="pbtn" hidden></button></div>
+        <div id="parts" class="parts" role="group" aria-label="Parts rack"></div>
+        <p id="detail" class="detail"></p>
+      </div>
+      <div id="starmap" class="smap" role="group" aria-label="Star map" hidden></div>
       <div id="market" class="market" hidden></div>
       <div class="foe" id="foeBox"><div class="pic" id="foePic"></div><div id="foeTxt"></div></div>
       <div class="mode" id="modeBox"></div>
@@ -570,17 +644,17 @@ window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.widt
     </div>
   </section>
 
-  <section id="battle" hidden>
+  <section id="battle" tabindex="-1" aria-label="Battle" hidden>
     <div class="arena" id="arena">
       <div class="hud3"><div><h3>Your ship</h3><div id="pbars" class="bars"></div></div><div class="e"><h3 id="ename">Enemy</h3><div id="ebars" class="bars"></div></div></div>
       <div class="floats" id="floats"></div><div class="aimr" id="aimr" hidden><i></i><b id="aiml"></b></div><div class="aimr hov" id="aimh" hidden><i></i></div><div class="cineT" id="cineT"></div><div class="hurt" id="hurt"></div><div class="bark" id="bark" role="status" aria-live="polite"></div>
     </div>
     <div class="tacs" id="tacs">
-      <div><h4>Your ship</h4><div id="ptac" class="plan tac"></div></div>
-      <div><h4>Enemy: tap a part to aim</h4><div id="etac" class="plan tac"></div></div>
+      <div><h4>Your ship</h4><div id="ptac" class="plan tac" role="group" aria-label="Your ship"></div></div>
+      <div><h4>Enemy: tap a part to aim</h4><div id="etac" class="plan tac" role="group" aria-label="Enemy ship, choose a part to aim at"></div></div>
     </div>
     <div class="console" id="console">
-      <div class="brow"><button id="plansBtn" class="pbtn" aria-pressed="false">Plans</button><button id="snd2" class="pbtn" aria-pressed="false"></button></div>
+      <div class="brow"><button id="plansBtn" class="pbtn" aria-pressed="false">Plans</button><button id="snd2" class="pbtn"></button></div>
       <div id="tinfo" class="tinfo"></div>
       <div class="acts">
         <button id="aFire" class="btn go">Fire<small id="fireSub"></small></button>
@@ -589,15 +663,15 @@ window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.widt
         <button id="aFlee" class="btn">Retreat<small>forfeit fight</small></button>
       </div>
       <div id="acts2" class="acts2" hidden></div>
-      <ol id="log" class="log"></ol>
+      <ol id="log" class="log" aria-label="Battle log, newest first"></ol>
     </div>
   </section>
 
   <div class="foot"><span>Original game. Aim by tapping the enemy ship or its plan; only exposed parts can be targeted.</span><span><button id="install" class="install" hidden>Install app</button> <button id="newgame" class="link">Start a new campaign</button></span></div>
 </div>
-<div id="modal" class="modal" hidden><div class="panel"><h2 id="mt"></h2><div id="mcap" class="mcap" hidden></div><p id="mp"></p><div id="mopts" class="mopts" hidden></div><button id="mb" class="btn go">Back to dry dock</button></div></div>
-<div id="sellc" class="modal" hidden><div class="panel"><h2 id="sellt">Sell part?</h2><p id="sellp"></p><div class="mopts"><button id="sellno" class="btn">Keep it</button><button id="sellyes" class="btn go">Sell</button></div></div></div>
-<div id="title" class="title" hidden><div id="tview" class="tview"></div><div class="tvig"></div><div class="tlogo"><div class="tl1">SHIP BUILDER</div><div class="tglow"><div class="tl2">DUEL</div></div><div class="tsub">Build it. Fly it. Break the armada.</div></div><div id="tmenu" class="tmenu"></div><div class="tfoot">An original game. Best with sound on.</div></div>
+<div id="modal" class="modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><h2 id="mt"></h2><div id="mcap" class="mcap" hidden></div><p id="mp"></p><div id="mopts" class="mopts" hidden></div><button id="mb" class="btn go">Back to dry dock</button></div></div>
+<div id="ask" class="modal" hidden><div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="askt" aria-describedby="askp"><h2 id="askt"></h2><p id="askp"></p><div class="mopts"><button id="askno" class="btn"></button><button id="askyes" class="btn go"></button></div></div></div>
+<div id="title" class="title" role="region" aria-label="Title screen" hidden><div id="tview" class="tview"></div><div class="tvig"></div><div class="tlogo"><div class="tl1">SHIP BUILDER</div><div class="tglow"><div class="tl2">DUEL</div></div><div class="tsub">Build it. Fly it. Break the armada.</div></div><div id="tmenu" class="tmenu"></div><div class="tfoot">An original game. Best with sound on.</div></div>
 <div id="story" class="story" hidden><div class="sbox" role="dialog" aria-modal="true" aria-label="Intro story"><div id="spanel" class="spanel" aria-live="polite"></div><div class="sctl"><button id="sskip" class="link">Skip story</button><div id="sdots" class="sdots"></div><button id="snext" class="btn go">Next</button></div></div></div>
 <div id="xfade" class="xfade" aria-hidden="true"><i></i></div>
 <div id="bcard" class="bcard" hidden role="dialog" aria-label="Boss intro"><div class="bcin"><img id="bcimg" alt=""><div class="bct"><div class="bcl" id="bcl">BOSS</div><small id="bcsys"></small><h2 id="bcname"></h2><p id="bctitle"></p><q id="bcq"></q><div id="bcsk" class="bcsk"></div></div></div><div class="bcskip">Tap to skip</div></div>
@@ -606,6 +680,7 @@ window.LP=function(p,m){if(p<cur)return;cur=p;var b=g('lbarI');if(b)b.style.widt
 <div id="gqt" class="cxt" role="status" aria-live="polite"><i>&#9881;</i><div><b>PERFORMANCE</b><span id="gqtt"></span></div></div>
 <div id="acht" class="cxt ach" role="status" aria-live="polite"><i>&#9733;</i><div><b>ACHIEVEMENT UNLOCKED</b><span id="achtt"></span></div></div>
 <div id="codex" class="codex" hidden><div class="cxbox panel" role="dialog" aria-modal="true" aria-label="Codex"><div class="cxhead"><h2>Codex</h2><span id="cxcount"></span><button id="cxclose" class="btn">Close</button></div><div id="cxtabs" class="cxtabs"></div><div class="cxbody"><div id="cxlist" class="cxlist"></div><div id="cxent" class="cxent"></div></div></div></div>
+<div id="say" class="vh" role="log" aria-live="polite"></div>
 <div id="tip" class="tip" hidden role="dialog" aria-live="polite" aria-label="Tutorial"><p id="tipt"></p><div class="tipb"><button id="tipskip" class="link">Skip tutorial</button><button id="tipnext" class="btn">Next</button></div></div>
 
 <script src="./vendor/three/three.min.js"></script>
@@ -649,7 +724,7 @@ const armOf=(m,s)=>(T[m.t].arm?(m.t==='A'&&m.tier===3?6:T[m.t].arm)+(K(m)>=2)+(K
 const dmgOf=(m,s)=>Math.round(T[m.t].w.dmg*(1+.2*K(m))*((s&&s.dmgMul)||1)*(s&&cpT(s)===3?1.25:1));
 const VIS=t=>t==='d'?'M':t;
 /* ---- part tiers: 0 common, 1 rare, 2 epic, 3 legendary ---- */
-const TIERN=['Common','Rare','Epic','Legendary'],TCOL=[0,0x4da3ff,0xb46bff,0xffc23d];
+const TIERN=['Common','Rare','Epic','Legendary'],TCOL=[0,0x4da3ff,0xb46bff,0xffc23d]; /* cbApply() refills these from --t1 to --t3 in the CSS */
 const AB={
  C:[{n:'Tactical AI',d:'Aim at any enemy part, even buried ones (buried parts are 15% harder to hit).'},{n:'Command bridge',d:'+10% accuracy for every weapon. If the cockpit is destroyed, the ship keeps fighting for one more turn.'},{n:'Overmind core',d:'Aim at any enemy part with no penalty, +15% accuracy and +25% weapon damage.'}],
  H:[{n:'Self-sealing frame',d:'Repairs itself and every touching part by 1 each turn.'},{n:'Adaptive lattice',d:'Takes half damage from the weapon type that hit it last.'},{n:'Living hull',d:'Every part of the ship regenerates 1 hull each turn.'}],
@@ -662,6 +737,8 @@ const AB={
  S:[{n:'Hardlight emitter',d:'Adds 60% more shield, but recharges half as fast.'},{n:'Aegis emitter',d:'It and every touching part take half damage, and a shockwave hits the attacker when your shield breaks.'},{n:'Bastion field',d:'+30 shield, and 25% of the damage it absorbs is thrown back at the attacker.'}],
  B:[{n:'Nanite bay',d:'Repairs every touching part by 3 each turn on its own, but adds nothing to the Repair action.'},{n:'Phoenix bay',d:'Once per fight, rebuilds a destroyed part at half hull.'},{n:'Genesis bay',d:'Rebuilds up to 3 destroyed parts at full hull, one per turn, and doubles the Repair action.'}]};
 const abOf=m=>m&&m.tier&&AB[m.t]?AB[m.t][m.tier-1]:null;
+const techOf=s=>{const g=[3,2,1].map(tier=>({tier,n:0,kinds:{}}));each(s,m=>{const a=abOf(m);if(!a)return;const x=g[3-m.tier];x.n++;x.kinds[a.n]=(x.kinds[a.n]||0)+1});return g.filter(x=>x.n)};
+const techKinds=g=>g.reduce((n,x)=>n+Object.keys(x.kinds).length,0),techNames=x=>Object.entries(x.kinds).map(([n,c])=>c>1?`${n} ×${c}`:n).join(', ');
 const tp=id=>{if(typeof id!=='string'||(id.length!==3&&id.length!==5)||id[1]!==':'||(id.length===5&&id[3]!==':'))return null;const t=id[0],tr=+id[2],mk=id.length===5?+id[4]:1;return AB[t]&&tr>=1&&tr<=3&&mk>=1&&mk<=5?{t,tier:tr,mk}:null};
 const tid=(t,tr,mk)=>t+':'+tr+(mk>1?':'+mk:'');const mkS=q=>q&&q.mk>1?' Mk '+MKN[q.mk]:'';
 const tname=id=>{const q=tp(id);return q?`${TIERN[q.tier].toLowerCase()} ${AB[q.t][q.tier-1].n.toLowerCase()}${mkS(q)}`:''};
@@ -708,6 +785,38 @@ const FOES=[
 
 FOES.forEach(f=>f.g=pad(f.g));
 const $=id=>document.getElementById(id);
+/* Screen sizes, matching the media queries in the CSS. MOB: phones, either way up (full-screen battle, swipeable parts tray).
+   STK: one-column dock, where the parts rack sits under the blueprint. NAR: too narrow for the wide star map. */
+const MOB=matchMedia('(max-width:699px),(max-height:500px)'),STK=matchMedia('(max-width:899px),(max-height:500px)'),NAR=matchMedia('(max-width:619px)');
+const onMQ=(q,f)=>q.addEventListener?q.addEventListener('change',f):q.addListener(f);
+/* ======================= DIALOGS, FOCUS AND ANNOUNCEMENTS =======================
+   LAY lists everything that covers the page, topmost first. While one is open the rest is inert, and closing it
+   gives focus back. Screens redraw with innerHTML, so focus is remembered as a selector (fkey) and not as an element. */
+const LAY=['ask','codex','ovl','story','title','bcard','modal'],FK={};let LAYER=null,FP=null;
+const topLayer=()=>LAY.map($).find(e=>!e.hidden)||null;
+const shown=e=>!!e&&e.getClientRects().length>0&&!e.closest('[inert]'),canF=e=>shown(e)&&!e.disabled&&(e.tabIndex>=0||e.hasAttribute('tabindex'));
+function fkey(e){const h=e.parentElement&&e.parentElement.closest('[id]'),b=h?'#'+h.id:null;if(e.id)return{s:'#'+e.id,b,own:true};
+  const d=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');return b&&(d||e.tagName==='SUMMARY')?{s:`${b} ${d||'summary'}`,b}:null}
+const focusOn=e=>{if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.setAttribute('tabindex','-1');e.focus({preventScroll:true})};
+/* If the control is gone or switched off, focus lands on the box around it: never on a neighbouring button that a second Enter would press. */
+function refocus(k){const e=k&&document.querySelector(k.s),t=topLayer();if(canF(e))return focusOn(e);
+  focusOn([k&&k.own&&e&&e.parentElement,k&&k.b&&document.querySelector(k.b),t,$('battle').hidden?$('dockh'):$('battle')].find(shown)||$('dockh'))}
+function keepFocus(draw){const a=document.activeElement,k=a&&a!==document.body&&shown(a)?fkey(a):FP;draw();if(!k)return;
+  const e=document.querySelector(k.s);if(e&&e===document.activeElement&&canF(e))return;
+  if(canF(e))focusOn(e);else if(B&&busy)FP=k;else{FP=null;refocus(k)}}
+function syncLayers(){const t=topLayer(),id=t?t.id:null;document.querySelector('.wrap').inert=$('tip').inert=!!t;LAY.forEach(i=>{const e=$(i);e.inert=!!t&&e!==t&&!e.hidden});
+  if(LAYER&&LAYER!==id&&$(LAYER).hidden)delete FK[LAYER];LAYER=id;const a=document.activeElement;
+  if(a&&a!==document.body&&shown(a)&&(!t||t.contains(a)))return;if(!t)return refocus(FK.page);
+  const k=FK[id],e=k&&document.querySelector(k.s);focusOn(canF(e)?e:[...t.querySelectorAll('button,input,summary')].find(canF)||t)}
+document.addEventListener('focusin',e=>{const l=e.target.closest(LAY.map(i=>'#'+i).join()),k=fkey(e.target);FP=null;if(k)FK[l?l.id:'page']=k});
+{const o=new MutationObserver(syncLayers);LAY.forEach(i=>o.observe($(i),{attributes:true,attributeFilter:['hidden']}))}
+/* say: read a line out to screen readers. tell: show it under the parts rack as well. */
+function say(t){const p=document.createElement('p');p.textContent=String(t).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();if(!p.textContent)return;$('say').append(p);while($('say').childElementCount>30)$('say').firstChild.remove()}
+function tell(h){$('detail').innerHTML=h;say(h)}
+let ASKF=null;
+function ask(o){$('askt').textContent=o.t;$('askt').style.color=o.col;$('askp').textContent=o.p;$('askno').textContent=o.no;$('askyes').textContent=o.yes;$('askyes').classList.toggle('red',!!o.red);ASKF=o.go;$('ask').hidden=false;$('askno').focus({preventScroll:true})}
+function askEnd(yes){const go=ASKF;ASKF=null;$('ask').hidden=true;SFX.click();if(yes&&go)go()}
+$('askno').onclick=()=>askEnd(false);$('askyes').onclick=()=>askEnd(true);$('ask').addEventListener('click',e=>{if(e.target.id==='ask')askEnd(false)});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const alive=m=>m&&m.hp>0;
 const parse=g=>g.map(r=>[...r].map(ch=>ch==='.'?null:ch));
@@ -969,30 +1078,33 @@ const selNode=()=>S.map&&nodeAt(S.map.sel);
 function reach(){const M=S.map;if(!M)return[];const a=nodeAt(M.at);return a?a.to.map(j=>M.cols[a.c+1][j]).filter(Boolean):M.cols[0]}
 function enterNode(n){const M=S.map;n.prevAt=M.at;M.at=[n.c,n.i];const k=n.c+','+n.i;if(!M.done.includes(k))M.done.push(k);M.sel=null;S.market=null}
 function campFoe(n){const M=S.map,k=M.seed+':'+n.c+':'+n.i+':'+(n.t==='armada'?M.arm:'')+(n.amb?'a':'');if(FCACHE[k])return FCACHE[k];let f;
-  if(n.t==='armada'){f=Object.assign({},FOES[3+M.arm],{armada:true,hz:M.arm?'flare':null,reward:M.arm?0:150});f.note=(M.arm?'Flagship of the armada. ':'Armada escort. Beat it and the flagship attacks straight away, with no dock in between. ')+f.note;if(M.arm)addFoeTier(f,2);f.sys="Warden's Gate";f.theme=9090+M.arm;f.mood='ember'}
+  if(n.t==='armada'){f=Object.assign({},FOES[3+M.arm],{armada:true,hz:M.arm?'flare':null,reward:M.arm?0:150},M.arm?{hpMul:.85,dmgMul:.9}:null);f.note=(M.arm?'Flagship of the armada. ':'Armada escort. Beat it and the flagship attacks straight away, with no dock in between. ')+f.note;if(M.arm)addFoeTier(f,2);f.sys="Warden's Gate";f.theme=9090+M.arm;f.mood='ember'}
   else if(n.c===0)f=Object.assign({},FOES[0],{sys:'Hearthlight',theme:1717,mood:'lantern'});
-  else{const wv=[0,2,3,5,6,8][n.c]+(n.t==='elite'?3:0);f=Object.assign({},genFoe(wv,M.seed+n.c*31+n.i*7));f.hz=n.hz||null;
+  else{const wv=[0,2,3,5,6,8][n.c]+(n.t==='elite'?3:0);f=Object.assign({},genFoe(wv,M.seed+n.c*31+n.i*7,{bud:CAMPB}));f.hz=n.hz||null;
     if(n.t==='elite'){f.elite=true;f.reward=Math.round(f.reward*1.6);f.note='Elite contact: tougher, pays 60% more and drops Rare or Epic tech. '+f.note;addFoeTier(f,1)}
     if(n.amb)f.note='Ambush! '+f.note}
   return FCACHE[k]=f}
 function addFoeTier(f,tr){const g=parse(f.g),cs=[];g.forEach((row,r)=>row.forEach((t,c)=>{if(t&&t!=='C'&&!(tr>=2&&T[t].w)&&r===OR&&!(f.tier||{})[r+','+c])cs.push([r,c])}));if(!cs.length)return;const[r,c]=cs[rint(cs.length)];f.tier=Object.assign({},f.tier,{[r+','+c]:tr});f.note=(f.note||'')+` Tiered tech: ${TIERN[tr]} ${AB[g[r][c]][tr-1].n.toLowerCase()}.`}
 function campMarket(){const o=[];for(let i=0;i<2;i++){const tr=Math.random()<.35?2:1,id=randTier(tr);o.push({t:id[0],tier:tr,price:tPrice(id[0],tr)})}
   const n=Math.random()<.5?2:1;for(let i=0;i<n;i++){const id=randTier(1);o.push({t:id[0],tier:1,price:tPrice(id[0],1)})}return o}
+const inHz=h=>{const n=HZ[h].n.toLowerCase();return` in a${/^[aeiou]/.test(n)?'n':''} ${n}`};
 const NODEL={fight:'Hostile contact',elite:'Elite contact (risky detour)',event:'Unknown signal',shop:'Trading post',armada:'Final armada'};
-function renderMap(){const M=S.map,el=$('starmap'),rs=reach().map(n=>n.c+','+n.i),H=250,X=c=>45+c*101,Y=(n,i)=>H/2+(i-(n-1)/2)*72;let e='',nd='';
+function renderMap(){const M=S.map,el=$('starmap'),rs=reach().map(n=>n.c+','+n.i),[W,H,x0,dx,dy]=NAR.matches?[360,188,26,51.3,62]:[700,250,45,101,72],X=c=>x0+c*dx,Y=(n,i)=>H/2+(i-(n-1)/2)*dy;let e='',nd='';
   M.cols.forEach((col,c)=>col.forEach((n,i)=>{for(const j of n.to){const n2=M.cols[c+1][j];const wk=M.done.includes(c+','+i)&&(M.done.includes(n2.c+','+n2.i));e+=`<line x1="${X(c)}" y1="${Y(col.length,i)}" x2="${X(c+1)}" y2="${Y(M.cols[c+1].length,j)}" class="${wk?'walk':''}"/>`}
     const k=c+','+i,here=M.at&&M.at[0]===c&&M.at[1]===i,sel=M.sel&&M.sel[0]===c&&M.sel[1]===i,cls=['nd',n.t,M.done.includes(k)&&!here?'done':'',here?'here':'',rs.includes(k)?'reach':'',sel?'sel':''].join(' ');
     const sh=n.t==='elite'?'<path class="b" d="M0-20L20 0 0 20-20 0z"/>':n.t==='armada'?'<path class="b" d="M0-24l6 15h16l-13 9 5 16-14-10-14 10 5-16-13-9h16z"/>':'<circle class="b" r="17"/>';
     const gl=n.t==='fight'?'<path d="M-9 0h18M0-9v18" stroke="#ff8a6b" stroke-width="2.5"/><circle r="5.5" fill="none" stroke="#ff8a6b" stroke-width="2"/>':`<text>${{elite:'!',event:'?',shop:'$',armada:''}[n.t]}</text>`;
-    nd+=`<g class="${cls}" data-node="${k}" transform="translate(${X(c)},${Y(col.length,i)})"><circle class="ring" r="25"/>${sh}${gl}${n.hz?'<path d="M10-24l8 13h-16z" fill="#ffb347"/>':''}<title>${NODEL[n.t]}${n.hz?' · '+HZ[n.hz].n:''}</title></g>`}));
+    const can=rs.includes(k),nm=x=>NODEL[x.t]+(x.hz?inHz(x.hz):''),next=[...new Set(n.to.map(j=>nm(M.cols[c+1][j]).toLowerCase()))].join(' or ');
+    const lbl=`Jump ${c+1}: ${nm(n)}. ${here?'You are here. ':M.done.includes(k)?'Visited. ':!can?'Out of reach for now. ':n.t==='event'||n.t==='shop'?'Travels there at once. ':''}${next?`Leads to ${next}.`:''}`;
+    nd+=`<g class="${cls}" data-node="${k}" ${can?`role="button" tabindex="0"${n.t==='event'||n.t==='shop'?'':` aria-pressed="${!!sel}"`}`:'role="img"'} aria-label="${lbl}" transform="translate(${X(c)},${Y(col.length,i)})">${can?`<rect x="${-dx/2}" y="${-dy/2}" width="${dx}" height="${dy}" fill="transparent"/>`:''}<circle class="fr" r="32"/><circle class="ring" r="25"/>${sh}${gl}${n.hz?'<path d="M10-24l8 13h-16z" fill="#ffb347"/>':''}<title>${NODEL[n.t]}${n.hz?' · '+HZ[n.hz].n:''}</title></g>`}));
   const sn=selNode();
-  el.innerHTML=`<h3>Star map</h3><p>${sn?`Next jump: <b>${NODEL[sn.t]}</b>${sn.hz?` in a ${HZ[sn.hz].n.toLowerCase()}`:''}. Launch when ready, or pick another highlighted system.`:'Pick your next jump from the highlighted systems. Fights launch from the dock; events and trading posts happen when you arrive.'}</p>
-    <svg viewBox="0 0 700 ${H}" role="img" aria-label="Star map">${e}${nd}</svg><div class="lg"><span>+ fight</span><span>! elite: harder, rare loot</span><span>? event</span><span>$ trading post</span><span>star: final armada</span><span style="color:#ffb347">▲ hazard</span></div>`}
+  el.innerHTML=`<h3>Star map</h3><p>${sn?`Next jump: <b>${NODEL[sn.t]}</b>${sn.hz?inHz(sn.hz):''}. Launch when ready, or pick another highlighted system.`:'Pick your next jump from the highlighted systems. Fights launch from the dock; events and trading posts happen when you arrive.'}</p>
+    <svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Systems">${e}${nd}</svg><div class="lg"><span>+ fight</span><span>! elite: harder, rare loot</span><span>? event</span><span>$ trading post</span><span>star: final armada</span><span style="color:#ffb347">▲ hazard</span></div>`}
 function runEvent(n){const ev=EVENTS[n.ev||0];pickModal(ev.n,ev.d,'var(--sh)',ev.o.map(o=>({h:o.h,d:o.d,o})),x=>{const msg=x.o.f(n);save();modal(ev.n,msg,'var(--sh)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Back to dry dock';$('mb').focus()})}
 function mapClick(k){if(B)return;const[c,i]=k.split(',').map(Number),n=S.map.cols[c][i];if(!reach().includes(n)){SFX.deny();return}
   if(n.t==='event'){enterNode(n);save();SFX.select();runEvent(n)}
   else if(n.t==='shop'){enterNode(n);S.dmg={};S.market=campMarket();save();SFX.place();modal('Trading post','The station crew patches your hull for free, and a trader has Rare and Epic parts for sale. Their stock stays until you jump on.','#c77dff');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent='Browse the market';$('mb').focus()}
-  else{S.map.sel=[c,i];SFX.select();save();renderBuild();tutEvent('map')}}
+  else{S.map.sel=[c,i];SFX.select();save();renderBuild();say(`${$('foeTxt').querySelector('h3').textContent}. ${$('launch').disabled?$('warn').textContent:'Ready to launch.'}`);tutEvent('map')}}
 const COS={paint:{gunmetal:{n:'Gunmetal',c:0x8f9bab,a:0xffc928,cost:0},arctic:{n:'Arctic',c:0xd8e0e8,a:0x2fa8ff,cost:8},crimson:{n:'Crimson',c:0x7a2626,a:0xffd23f,cost:10},jade:{n:'Jade',c:0x4b8a73,a:0xf2f6fa,cost:10},midnight:{n:'Midnight',c:0x353f5c,a:0xff6bd5,cost:12},solar:{n:'Solar gold',c:0xb8934a,a:0x2a2f3a,cost:15},obsidian:{n:'Obsidian',c:0x24262c,a:0x6ff0ff,cost:0,mast:10},royal:{n:'Royal',c:0x3b2a6b,a:0xffc23d,cost:0,mast:20}},
   decal:{stripe:{n:'Racing stripe',cost:0},none:{n:'Clean hull',cost:4},twin:{n:'Twin stripes',cost:6},chevron:{n:'Chevrons',cost:8},checker:{n:'Checker band',cost:8},hazard:{n:'Hazard stripes',cost:10}},
   trail:{ice:{n:'Ice blue',c:0x58cfff,cost:0},plasma:{n:'Plasma green',c:0x5dff8a,cost:6},violet:{n:'Violet',c:0xc77dff,cost:8},ember:{n:'Ember',c:0xff8a3a,cost:8},white:{n:'White hot',c:0xf4f8ff,cost:10},aurora:{n:'Aurora',c:0x7dffd8,cost:0,mast:5},nova:{n:'Nova pink',c:0xff4fd8,cost:0,mast:15}}};
@@ -1021,12 +1133,13 @@ const NM2=['Skiff','Corsair','Cutter','Lancer','Hauler','Marauder','Picket','Rai
 const BOSSN=['Bastion','Leviathan','Monolith','Sovereign','Tyrant','Colossus','Citadel'];
 const SY1=['Orr','Vael','Kess','Tamr','Ilo','Brack','Sev','Hadr','Quen','Mir','Zho','Ulth','Pell','Dree','Cass','Nym'];
 const SY2=['Reach','Drift','Expanse','Verge','Hollow','Shoals','Gate','Belt','Deep','Spur','Cradle','Narrows'];
-function genFoe(wave,seed){
+/* o.bud: budget multiplier, o.str: the wave whose strength to use when it differs from the wave number (early endless) */
+function genFoe(wave,seed,o){const str=(o&&o.str)||wave,bm=(o&&o.bud)||1;
   const R=mrng(seed*977+wave*131+7),boss=wave%10===0,big=boss&&wave>=20;
-  let budget=Math.round((95+wave*30)*(boss?1.35:1));
+  let budget=Math.round((95+str*30)*(boss?1.35:1)*bm);
   const g=[...Array(ROWS)].map(()=>Array(COLS).fill(null)),rmin=big?0:1,c0=big?0:1,c1=big?COLS-1:7;
   const cc=3+(R()<.5?1:0);g[OR][cc]='C';let sup=2,dem=0;
-  const W={L:4,G:wave>=3?1.5+wave*.12:0,M:wave>=2?2:0,S:wave>=3?1.2+wave*.05:0,A:wave>=4?1.5+wave*.08:0,E:1.6,B:wave>=6?.7:0,H:2.2},types='LGMSAEBH';
+  const W={L:4,G:str>=3?1.5+str*.12:0,M:str>=2?2:0,S:str>=3?1.2+str*.05:0,A:str>=4?1.5+str*.08:0,E:1.6,B:str>=6?.7:0,H:2.2},types='LGMSAEBH';
   const pref={L:(r,c)=>c*.8+(r<OR?.5:0),G:(r,c)=>c*1.2+(r<OR?.3:0),M:(r,c)=>c*.5+(r<OR?.6:0),S:(r,c)=>-Math.abs(c-cc)-(OR-r)*.5,A:(r,c)=>c*.6+(r===rmin?1:0),E:(r,c)=>-c*1.2,B:(r,c)=>-Math.abs(c-cc),H:()=>0,R:(r,c)=>-Math.abs(c-cc)-(OR-r)*.6};
   const inb=(r,c)=>r>=rmin&&r<=OR&&c>=c0&&c<=c1;
   const cands=()=>{const o=[];for(let r=rmin;r<=OR;r++)for(let c=c0;c<=c1;c++){if(g[r][c])continue;if(D4.some(([dr,dc])=>inb(r+dr,c+dc)&&g[r+dr][c+dc]))o.push([r,c])}return o};
@@ -1038,10 +1151,11 @@ function genFoe(wave,seed){
     const need=-(T[t].pw||0);
     if(need>0&&sup-dem<need){if(!put('R'))put('H');continue}
     if(!put(t))put('H')}
+  for(const[dr,dc]of D4)if(!g[OR+dr][cc+dc])g[OR+dr][cc+dc]='H'; // never leave the cockpit open to the first shot
   const rows=g.map(r=>r.map(t=>t||'.').join(''));
-  const mkAvg=wave>=10?Math.min(4,(wave-8)/5):0,mk={};
+  const mkAvg=str>=10?Math.min(4,(str-8)/5):0,mk={};
   for(let r=0;r<=OR;r++)for(let c=0;c<COLS;c++)if(g[r][c]){const v=Math.max(1,Math.min(5,1+Math.round(mkAvg+(R()-.5)*1.6)));mk[r+','+c]=v;mk[(ROWS-1-r)+','+c]=v}
-  const pool=Object.keys(TRAITS),tr=[];let tc=wave<8?0:wave<18?(R()<Math.min(.85,(wave-6)*.08)?1:0):wave<28?1+(R()<.3?1:0):2;if(boss&&wave>=20)tc=Math.max(tc,1);
+  const pool=Object.keys(TRAITS),tr=[];let tc=str<8?0:str<18?(R()<Math.min(.85,(str-6)*.08)?1:0):str<28?1+(R()<.3?1:0):2;if(boss&&wave>=20)tc=Math.max(tc,1);
   for(let i=0;i<12&&tr.length<tc;i++){const t=pool[Math.floor(R()*pool.length)];if(!tr.includes(t))tr.push(t)}
   const cnt={};rows.join('').replace(/\./g,'').split('').forEach(t=>cnt[t]=(cnt[t]||0)+1);
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');const bits=[];
@@ -1054,16 +1168,18 @@ function genFoe(wave,seed){
   const R3=mrng(seed*613+wave*37+11),tier={},tl=[],tcs=[];for(let r=0;r<=OR;r++)for(let c=0;c<COLS;c++)if(g[r][c]&&g[r][c]!=='C')tcs.push([r,c]);
   const tpick=ctr=>{const cs=tcs.filter(([r,c])=>(!ctr||r===OR)&&!tier[r+','+c]);return cs.length?cs[Math.floor(R3()*cs.length)]:null};
   const tset=(rc,tr)=>{if(!rc)return;const[r,c]=rc;tier[r+','+c]=tr;if(r!==OR)tier[(ROWS-1-r)+','+c]=tr;tl.push(TIERN[tr]+' '+AB[g[r][c]][tr-1].n.toLowerCase()+(r!==OR?' x2':''))};
-  const nr=wave<12?0:Math.min(3,Math.floor((wave-8)/7)+(R3()<.5?1:0));for(let i=0;i<nr;i++)tset(tpick(false),1);
+  const nr=str<12?0:Math.min(3,Math.floor((str-8)/7)+(R3()<.5?1:0));for(let i=0;i<nr;i++)tset(tpick(false),1);
   if(boss&&wave>=20){tset(tpick(true),2);tset(tpick(true),2)}if(boss&&wave>=30)tset(tpick(true),3);
   if(tl.length)bits.push('Tiered tech: '+tl.join(', ')+'.');
   const hpMul=(wave>24?1+(wave-24)*.05:1)*(boss?1.08:1),dmgMul=(wave>26?1+(wave-26)*.03:1)*(tr.includes('overcharged')?1.15:1);
   if(wave>24)bits.push(`Reinforced: +${Math.round((hpMul-1)*100)}% hull.`);
   const R2=mrng(seed*31+wave*17+3),p2=a=>a[Math.floor(R2()*a.length)];
-  return{n:boss?`${p2(NM1)} ${p2(BOSSN)}`:`${p2(NM1)} ${p2(NM2)}`,note:bits.join(' '),ai:wave<=2?0:wave<=5?1:2,reward:Math.round((90+wave*22)*(boss?3:1)),g:rows,hpMul,dmgMul,boss,wave,mk,tier,traits:tr,
+  return{n:boss?`${p2(NM1)} ${p2(BOSSN)}`:`${p2(NM1)} ${p2(NM2)}`,note:bits.join(' '),ai:str<=2?0:str<=5?1:2,str,reward:Math.round((90+wave*22)*(boss?3:1)),g:rows,hpMul,dmgMul,boss,wave,mk,tier,traits:tr,
     sys:`${p2(SY1)}${p2(['a','is','en','or','ix','um','',''])} ${p2(SY2)}`,theme:seed*53+wave*7,hz:wave>=4&&R2()<(boss?.5:.33)?p2(Object.keys(HZ)):null}}
+/* Endless follows the armada, so it opens at about wave 10 strength and meets the normal curve at wave 30. */
+const endStr=w=>w<30?10+w*2/3:w,CAMPB=1.5;
 const FCACHE={};
-function curFoe(){if(S.mode!=='endless'){const n=selNode();return n?campFoe(n):null}const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=genFoe(S.wave,S.seed))}
+function curFoe(){if(S.mode!=='endless'){const n=selNode();return n?campFoe(n):null}const k=S.seed+':'+S.wave;return FCACHE[k]||(FCACHE[k]=genFoe(S.wave,S.seed,{str:endStr(S.wave)}))}
 function foeShip(f){const s=mkShip(parse(f.g)),hm=f.hpMul||1;each(s,(m,r,c)=>{m.mk=(f.mk&&f.mk[r+','+c])||1;m.tier=(f.tier&&f.tier[r+','+c])|0;m.hp=m.max=Math.round(T[m.t].hp*(1+.25*K(m))*hm*tHp(m));applyTier(m)});s.dmgMul=f.dmgMul||1;
   const tr=f.traits||[];if(tr.includes('shielded')){s.shB=14;s.rgB=4}if(tr.includes('swarm'))s.swarm=1;if(tr.includes('regen'))s.regen=3+Math.floor(f.wave/5);if(tr.includes('evasive'))s.evB=12;if(tr.includes('armored'))s.armB=1;return s}
 function playerShip(noDmg,grid,mkO,tiO){const s=mkShip(grid||S.grid),EN=S.mode==='endless',hm=(1+.04*meta().lv.frame)*(1+.03*mst('eng')),mkm=mkO||S.mk||{},tim=tiO||S.tier||{};
@@ -1339,9 +1455,10 @@ const BUILD={
 
 /* Tiered parts swap their own metal, struts and trim for the tier colour, so nothing is drawn around or above them.
    Legendary parts also get a black body, because gold alone is lost against yellow paint trim. */
-const TMET=[0,{c:0x2f7dff,e:.22},{c:0x9a3dff,e:.26},{c:0xffb21f,e:.16}],TMAT={};
+const TMET=[0,{c:0x2f7dff,cb:0x3aa8ee,e:.22},{c:0x9a3dff,cb:0xd1659e,e:.26},{c:0xffb21f,cb:0xf0e442,e:.16}],TMAT={},tmetC=tr=>TMET[tr][document.body.classList.contains('cb')?'cb':'c'];
+function tierRepaint(){for(const id in TMAT){const o=TMAT[id],c=tmetC(+id.slice(-1));o.metal.color.copy(lin(c,1));o.dark.color.copy(lin(c,.62));o.accent.color.copy(lin(c,1));for(const k of['metal','dark','accent'])o[k].emissive.copy(lin(c))}}
 function tierMats(side,tr){const M=MAT[side];if(!tr)return M;const id=side+tr;if(TMAT[id])return TMAT[id];
-  const q=TMET[tr],o=Object.assign({},M),met=(k,e)=>new THREE.MeshStandardMaterial({color:lin(q.c,k),metalness:.85,roughness:.3,envMapIntensity:1.1,emissive:lin(q.c),emissiveIntensity:e});
+  const q=TMET[tr],qc=tmetC(tr),o=Object.assign({},M),met=(k,e)=>new THREE.MeshStandardMaterial({color:lin(qc,k),metalness:.85,roughness:.3,envMapIntensity:1.1,emissive:lin(qc),emissiveIntensity:e});
   o.metal=met(1,q.e);o.dark=met(.62,q.e*.6);o.accent=met(1,.75);o.accent.userData.noCast=true;
   if(tr===3)for(const k of['hull','mid','armor']){const b=o[k]=M[k].clone();b.color.copy(lin(0x23272f));b.metalness=.6;b.roughness=.5}
   return TMAT[id]=o}
@@ -1566,16 +1683,19 @@ const R=rng(th?th.s+3:9),f1=th?th.f1:.07,f2=th?th.f2:3;for(let y=0;y<h;y++){cons
   V.kill=false;V.kc=0;V.kp=null;
   V.killcam=p=>{V.kill=true;V.kp=p.clone();TS=.22;$('arena').classList.add('cine');SFX.slowmo()};
   V.killEnd=()=>{V.kill=false;$('arena').classList.remove('cine')};
+  /* V.clear is the height of the bars over the scene. In a short window the camera steps back and the ships move down to stay below them. */
+  const wideDist=a=>{const tf=Math.tan(cam.fov*Math.PI/360),room=V.clear?8.2*V.h/Math.max(60,V.h-V.clear-12):0;return Math.max(12,10.6/(tf*a)+3,room)};
   function layout(){const a=V.aspect,P=V.ships.p,E=V.ships.e;if(!P)return;
     if(a>=1){P.outer.position.set(-5.6,0,0);E.outer.position.set(5.6,0,0)}else{P.outer.position.set(-1.5,0,4.4);E.outer.position.set(1.5,0,-4.4)}
     {const L=Math.max(P.size.x,E.size.x,1),sc=Math.min(1,(a>=1?8.4:6.4)/L);P.outer.scale.setScalar(sc);E.outer.scale.setScalar(sc)}
     const d=E.outer.position.clone().sub(P.outer.position);const yaw=-Math.atan2(d.z,d.x);P.outer.rotation.y=yaw;E.outer.rotation.y=yaw+Math.PI;P.base=P.outer.position.clone();E.base=E.outer.position.clone();
     const tf=Math.tan(cam.fov*Math.PI/360);
-    if(a>=1){const dist=Math.max(12,10.6/(tf*a)+3);V.camBase.set(0,dist*.62,dist*.82);V.look.set(0,-.2,0)}else{const dist=Math.max(14,9.2/tf);V.camBase.set(0,dist*.72,dist*.7);V.look.set(0,-.6,.4)}
+    if(a>=1){const dist=wideDist(a);V.camBase.set(0,dist*.62,dist*.82);V.look.set(0,-.2,0)}else{const dist=Math.max(14,9.2/tf);V.camBase.set(0,dist*.72,dist*.7);V.look.set(0,-.6,.4)}
     for(const s of[P,E])for(const tu of s.turrets)tu.target=(s===P?E:P).outer.position.clone()}
   V.setup=()=>{V.kill=false;V.kc=0;TS=1;$('arena').classList.remove('cine');for(const k of['p','e'])if(V.ships[k]){scene.remove(V.ships[k].outer);V.ships[k].dispose()}for(const c of V.chunks)scene.remove(c.m);V.chunks=[];V.proj.forEach(p=>p.obj&&scene.remove(p.obj));V.proj=[];add.clear();smoke.clear();
     V.ships.p=makeShip3D(B.p,'p',{battle:true});V.ships.e=makeShip3D(B.e,'e',{battle:true});scene.add(V.ships.p.outer);scene.add(V.ships.e.outer);layout()};
-  V.resize=(w,h)=>{V.w=w;V.h=h;cam.aspect=w/h;if(V.shift)cam.setViewOffset(w,h,0,V.shift,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();V.aspect=w/h;layout()};
+  V.resize=(w,h)=>{V.w=w;V.h=h;V.aspect=cam.aspect=w/h;const s=V.clear&&w>=h?-Math.round(Math.max(0,V.clear+6+3.6*h/wideDist(w/h)-.49*h)):V.shift;if(s)cam.setViewOffset(w,h,0,s,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();layout()};
+  V.setClear=px=>{px=Math.round(px)||0;if(px===V.clear)return;V.clear=px;if(V.w)V.resize(V.w,V.h)};
   V.setShift=px=>{px=Math.round(px)||0;if(px===V.shift)return;V.shift=px;if(V.w)V.resize(V.w,V.h)};
   V.update=(t,dt,dtR)=>{dtR=dtR||dt;const tk=RM?0:t;
     for(const k of['p','e']){const s=V.ships[k];if(!s||!s.base)continue;const st=B&&(k==='p'?B.p:B.e);if(!st)continue;
@@ -1656,7 +1776,9 @@ let OVF=0;function loop(now){requestAnimationFrame(loop);if(document.hidden||!G3
   if($('ovl').hidden&&$('codex').hidden)gqWatch(rdt,V);V.update(t,dt*TS,dt);shadowTick(V);V.composer.render();if(V===BV)aimTick()}
 
 /* ======================= DRY DOCK ======================= */
-function cellHTML(m,r,c,o){
+/* Cells are buttons only where a tap does something: every blueprint cell, and enemy parts you can aim at. */
+let CUR=[OR,OC];
+function cellHTML(m,r,c,o,at){
   const cls=['cell'];let inner='';if(!m&&o.guide&&o.guide[r]&&o.guide[r][c]){cls.push('gd');inner=icon(o.guide[r][c],o.flip)}
   if(m){cls.push('mod');if(!alive(m))cls.push('dead');else if(o.loose&&o.loose(r,c))cls.push('loose');else if(!m.on)cls.push('off');
     inner=icon(m.t,o.flip);if(o.battle&&alive(m)){const f=m.hp/m.max;inner+=`<span class="hpb"><i class="${f<.4?'lo':''}" style="width:${f*100}%"></i></span>`}}
@@ -1665,15 +1787,28 @@ function cellHTML(m,r,c,o){
   if(m&&m.mk>1)inner+=`<span class="mk ${tierOf(m.mk)}">${MKN[m.mk]}</span>`;if(m&&m.tier){cls.push('t'+m.tier);inner+=`<span class="tg t${m.tier}">◆</span>`}
   const lk=!m&&o.locked&&o.locked(r,c);if(lk)cls.push('locked');
   const lbl=lk?'Locked: expand the hull':m?`${m.tier?`${TIERN[m.tier]} ${abOf(m).n} (${T[m.t].n.toLowerCase()})`:T[m.t].n}${m.mk>1?' Mk '+MKN[m.mk]:''}${o.battle?(alive(m)?` ${m.hp} of ${m.max}`:' destroyed'):''}`:'Empty cell';
-  return `<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${lbl}" title="${lbl}">${inner}</button>`;
+  const tgt=!!(o.tgt&&o.tgt(r,c)),st=!m||!alive(m)?'':o.loose&&o.loose(r,c)?', not linked to the cockpit':!m.on?', no power':'',gd=cls.includes('gd')?`, guide shows ${T[o.guide[r][c]].n.toLowerCase()}`:'';
+  const att=`class="${cls.join(' ')}" data-r="${r}" data-c="${c}" title="${lbl}"`,al=`aria-label="${lbl}${st}${gd}, ${at}"`;
+  if(o.edit)return `<button ${att} ${al} tabindex="${CUR[0]===r&&CUR[1]===c?0:-1}">${inner}</button>`;
+  if(tgt)return `<button ${att} ${al} aria-pressed="${cls.includes('aim')}">${inner}</button>`;
+  return `<span ${att} ${m?`role="img" ${al}`:'aria-hidden="true"'}>${inner}</span>`;
 }
-function gridHTML(s,o){const[r0,r1,c0,c1]=o.rg||[0,ROWS-1,0,COLS-1];let h='';for(let r=r0;r<=r1;r++)for(let i=c0;i<=c1;i++){const c=o.flip?c1-(i-c0):i;h+=cellHTML(s.cells[r][c],r,c,o)}return h}
-function putGrid(el,s,o){const rg=o.rg||[0,ROWS-1,0,COLS-1];el.style.gridTemplateColumns=`repeat(${rg[3]-rg[2]+1},var(${el.classList.contains('tac')?'--tc':'--pc'}))`;el.innerHTML=gridHTML(s,o)}
-function renderBuild(){
+function gridHTML(s,o){const[r0,r1,c0,c1]=o.rg||[0,ROWS-1,0,COLS-1];let h='';for(let r=r0;r<=r1;r++)for(let i=c0;i<=c1;i++){const c=o.flip?c1-(i-c0):i;h+=cellHTML(s.cells[r][c],r,c,o,`row ${r-r0+1}, column ${i-c0+1}`)}return h}
+function putGrid(el,s,o){const rg=o.rg||[0,ROWS-1,0,COLS-1];el.style.setProperty('--n',rg[3]-rg[2]+1);el.style.setProperty('--rows',rg[1]-rg[0]+1);el.style.gridTemplateColumns=`repeat(${rg[3]-rg[2]+1},var(${el.classList.contains('tac')?'--tc':'--pc'}))`;el.innerHTML=gridHTML(s,o)}
+function renderBuild(){keepFocus(drawBuild)}
+function placeRack(){if(STK.matches)$('bgrid').after($('rack'));else $('starmap').before($('rack'))}
+placeRack();[MOB,STK,NAR].forEach(q=>onMQ(q,()=>{placeRack();if(S&&!$('build').hidden)renderBuild()}));
+$('cargob').onclick=()=>{const t=$('parts').querySelector('.tier');if(t){SFX.click();t.scrollIntoView({block:'nearest',inline:'start',behavior:RM?'auto':'smooth'})}};
+let rackTool=null,skOpen=false; // last part scrolled to in the tray; pilot skills open on phones
+$('skills').addEventListener('click',e=>{const u=e.target.closest('#skh');if(u)skOpen=!u.parentElement.open});
+let techOpen=false; // the tiered tech list stays as the player left it when the dock redraws
+$('warn').addEventListener('click',e=>{const u=e.target.closest('#techs');if(u)techOpen=!u.parentElement.open});
+function drawBuild(){
   const EN=S.mode==='endless',s=playerShip(true),a=analyze(s);
   S.tier=S.tier||{};S.tinv=S.tinv||{};
   if(tp(tool)){if(!(S.tinv[tool]>0))tool='L'}else if(tool!=='U'&&tool!=='X'&&!ORDER.includes(tool))tool='L';if(!EN&&tool==='U')tool='L';
-  putGrid($('bgrid'),s,{rg:EN?[0,ROWS-1,0,COLS-1]:BASE,loose:(r,c)=>!a.con.has(r*COLS+c),locked:EN?(r,c)=>!unlocked(r,c):null,guide:S.guide});
+  const rg=EN?[0,ROWS-1,0,COLS-1]:BASE;if(CUR[0]<rg[0]||CUR[0]>rg[1]||CUR[1]<rg[2]||CUR[1]>rg[3])CUR=[OR,OC];
+  putGrid($('bgrid'),s,{edit:true,rg,loose:(r,c)=>!a.con.has(r*COLS+c),locked:EN?(r,c)=>!unlocked(r,c):null,guide:S.guide});
   if(DV)DV.rebuild(s);
   const cps=S.grid.flat().filter(t=>t==='C').length;
   const sp=[['Hull',a.max],['Mass',a.mass+' t'],['Thrust',a.thr],['Evasion',a.ev+'%'],['Power',`${a.demand}/${a.sup}`,a.demand>a.sup],['Shield',a.shMax],['Weapons',a.weps.length],['Damage/turn',+a.dpt.toFixed(1)]];
@@ -1685,17 +1820,21 @@ function renderBuild(){
   if(cps&&!a.weps.length)w.push('No powered weapons. You need at least one to launch.');
   const ok=cps===1&&!a.loose&&a.weps.length>0;
   $('warn').innerHTML=w.length?w.map(x=>`<li>${x}</li>`).join(''):'<li class="okay">Ship is flight-ready.</li>';
-  {const tl=[];each(s,m=>{if(m.tier)tl.push(`<b style="color:${'#'+TCOL[m.tier].toString(16)}">${abOf(m).n}</b>`)});if(tl.length)$('warn').insertAdjacentHTML('beforeend',`<li class="tierli">Tiered tech: ${tl.join(', ')}</li>`)}
+  {const g=techOf(s),tag=(x,t)=>`<span class="tag t${x.tier}">${t}</span>`;
+    if(g.length)$('warn').insertAdjacentHTML('beforeend',`<li class="tierli">${techKinds(g)<3?`Tiered tech: ${g.map(x=>`${tag(x,TIERN[x.tier])} ${techNames(x)}`).join(', ')}`:`<details ${techOpen?'open':''}><summary id="techs">Tiered tech ${g.map(x=>tag(x,`${x.n} ${TIERN[x.tier]}`)).join(' ')}</summary>${g.map(x=>`<p>${tag(x,TIERN[x.tier])} ${techNames(x)}</p>`).join('')}</details>`}</li>`)}
   $('launch').disabled=!ok;$('undo').disabled=!hist.length;
-  const tools=[...ORDER,...Object.keys(S.tinv).filter(k=>S.tinv[k]>0&&tp(k)).sort((a,b)=>b[2]-a[2]||ORDER.indexOf(a[0])-ORDER.indexOf(b[0])||(+b[4]||1)-(+a[4]||1)),...(EN?['U']:[]),'X'];
+  const cargo=Object.keys(S.tinv).filter(k=>S.tinv[k]>0&&tp(k)).sort((a,b)=>b[2]-a[2]||ORDER.indexOf(a[0])-ORDER.indexOf(b[0])||(+b[4]||1)-(+a[4]||1)),ut=EN?['U','X']:['X'],PH=MOB.matches;
+  const tools=PH?[...ORDER,...ut,...cargo]:[...ORDER,...cargo,...ut],nc=cargo.reduce((n,k)=>n+S.tinv[k],0); // in the phone tray, cargo goes last so the tools never move
+  $('cargob').hidden=!PH||!nc;$('cargob').textContent=`${nc} in cargo`;
   $('parts').innerHTML=tools.map(t=>{const q=tp(t),d=q?T[q.t]:T[t];let sub,cls='',th=null,name,tag='';
-    if(t==='X'){name='Scrap';sub=EN?'Base cost back; tiered parts return to cargo':'Sell for full refund'}
-    else if(t==='U'){name='Upgrade';sub='Tap a part: Mk I up to Mk V'}
+    if(t==='X'){name='Scrap';sub=EN?(PH?'Base cost back':'Base cost back; tiered parts return to cargo'):'Sell for its cost, less repairs'}
+    else if(t==='U'){name='Upgrade';sub=PH?'Up to Mk V':'Tap a part: Mk I up to Mk V'}
     else if(q){name=AB[q.t][q.tier-1].n+mkS(q);th=thumb(q.t);sub=`<span class="free">${S.tinv[t]} in cargo</span> · ${d.n}`;cls='tier t'+q.tier;tag=`<span class="tag t${q.tier}">${TIERN[q.tier]}</span>`}
     else{name=d.n;th=thumb(t);const fr=S.free&&S.free[t];
       sub=fr?`<span class="free">${fr} free</span> · ${d.mass} t · ${d.hp} hp`:`${d.cost} cr · ${d.mass} t · ${d.hp} hp`;if(d.cost>S.credits&&!fr)cls='poor'}
-    return `<button class="part ${cls} ${tool===t?'on':''}" data-t="${t}">${th?`<img src="${th}" alt="">`:t!=='X'&&t!=='U'&&G3.ok?thPH(q?q.t:t)+`<span class="thfb">${icon(q?q.t:t)}</span>`:icon(q?q.t:t)}<b>${name}${tag?' '+tag:''}</b><small>${sub}</small></button>`}).join('');
-  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost). Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back.')
+    return `<button class="part ${cls} ${tool===t?'on':''}" data-t="${t}" aria-pressed="${tool===t}">${th?`<img src="${th}" alt="">`:t!=='X'&&t!=='U'&&G3.ok?thPH(q?q.t:t)+`<span class="thfb">${icon(q?q.t:t)}</span>`:icon(q?q.t:t)}<b>${name}${tag?' '+tag:''}</b><small>${sub}</small></button>`}).join('');
+  {const p=$('parts'),b=p.querySelector('.on');if(PH&&b&&p.clientWidth&&tool!==rackTool){const x=p.getBoundingClientRect(),y=b.getBoundingClientRect();if(y.left<x.left)p.scrollLeft-=x.left-y.left+12;else if(y.right>x.right)p.scrollLeft+=y.right-x.right+12;rackTool=tool}}
+  $('detail').innerHTML=tool==='X'?(EN?'<b>Scrap.</b> Tap a part to remove it. You get its base cost back (upgrades are lost), minus the repair price if it is damaged. Rare, Epic and Legendary parts go back to cargo with their Mk upgrades kept.':'<b>Scrap.</b> Tap a part to remove it and get its cost back, minus the repair price if it is damaged.')
     :tool==='U'?`<b>Upgrade.</b> Tap a placed part to raise it one Mk, up to Mk V. Every Mk adds 25% hull, and: weapons +20% damage, shields +3 capacity, thrusters +3 thrust, reactors, cockpit and armor +1 at Mk III and Mk V, repair bays +3 repair. The price doubles each Mk${disc()<1?' (Quartermaster discount applied)':''}. Mk III and up get a teal ring in 3D, Mk V a white one. Upgrades stack with Rare, Epic and Legendary tiers.`
     :tp(tool)?(q=>`<b>${TIERN[q.tier]} ${T[q.t].n.toLowerCase()}: ${AB[q.t][q.tier-1].n}${mkS(q)}.</b> ${AB[q.t][q.tier-1].d} Also +${15*q.tier}% hull.${q.mk>1?` Keeps its Mk ${MKN[q.mk]} upgrade when installed.`:''} Scrapping it returns it to cargo with its upgrades.<br><button class="btn sellb" id="sellb" data-sell="${tool}">Sell one for ${sellP(tool)} cr</button>`)(tp(tool))
     :`<b>${T[tool].n}.</b> ${T[tool].d}`;
@@ -1709,7 +1848,7 @@ function renderBuild(){
   $('cr').textContent=S.credits;$('prog').innerHTML=EN?`Wave <b>${S.wave}</b> · ${S.score} pts`:`Jump <b>${S.map&&S.map.at?S.map.at[0]+1:0}</b>/7`;
   $('bestc').hidden=!bb.score;$('bestc').innerHTML=`Best <b>${bb.score}</b> pts`;
   const lab=`<details class="lab" ${labOpen?'open':''}><summary>Stardust lab · ${mt.dust} stardust</summary><p>Permanent upgrades for every future run. You earn stardust whenever a run ends: more the further you get and the higher you score.</p>${META.map(u=>{const lv=mt.lv[u.k],c=lv<u.max?u.cost[lv]:null;
-    return `<div class="lrow"><span><b>${u.n}</b> ${lv}/${u.max}<br><small>${u.d}</small></span><button class="btn" data-meta="${u.k}" ${c==null||c>mt.dust?'disabled':''}>${c==null?'Maxed':c+' dust'}</button></div>`}).join('')}${cosHTML()}</details>`;
+    return `<div class="lrow"><span><b>${u.n}</b> ${lv}/${u.max}<br><small>${u.d}</small></span><button class="btn" data-meta="${u.k}" aria-label="${u.n}: ${c==null?'maxed':c+' dust'}" ${c==null||c>mt.dust?'disabled':''}>${c==null?'Maxed':c+' dust'}</button></div>`}).join('')}${cosHTML()}</details>`;
   $('modeBox').innerHTML=EN?`<span><b>Endless waves.</b> You beat the armada, so the run goes on: a new system and a tougher ship every wave, a boss every 10th, a black market every 5th, and pilot skill points at waves 5, 15, 25 and so on plus every boss. Run score <b>${S.score}</b> pts. Best run: ${bb.score} pts${bb.wave?`, endless wave ${bb.wave}`:''}.</span>${lab}`
     :`<span><b>Campaign.</b> Cross the star map and beat the armada, and the run carries straight on into endless waves. If your ship is destroyed, the run is over. Run score <b>${S.score}</b> pts.${bb.score?` Best run: ${bb.score} pts.`:''}</span>${lab}`;
   $('skills').innerHTML=skHTML();
@@ -1717,30 +1856,31 @@ function renderBuild(){
   // black market
   const mk=$('market');mk.hidden=!(S.market&&S.market.length);
   if(!mk.hidden)mk.innerHTML=`<h3>${EN?'Black market':'Trader'}</h3><p>${EN?`A trader is docked here until the next market at wave ${Math.ceil(S.wave/5)*5+1}. Stock is random each visit.`:'Station trader. The stock stays until you jump to the next system.'}</p>${EN?`<p class="row"><button id="mkreroll" class="btn" ${mkrCost()>S.credits?'disabled':''}>Reroll stock · ${mkrCost()} cr</button></p>`:''}`+S.market.map((o,i)=>{const d=T[o.t],th=thumb(o.t),tr=o.tier|0,a=tr?AB[o.t][tr-1]:null;
-    return `<div class="offer ${tr?'t'+tr:''}">${th?`<img src="${th}" alt="">`:icon(o.t)}<div><b>${a?a.n:d.n}</b> <span class="tag ${tr?'t'+tr:d.spec}">${tr?TIERN[tr]+' '+d.n.toLowerCase():d.spec}</span><small>${a?a.d:d.d.replace(/^Special\. /,'')}</small></div><button class="btn" data-buy="${i}" ${o.price>S.credits?'disabled':''}>${o.price} cr</button></div>`}).join('');
+    return `<div class="offer ${tr?'t'+tr:''}">${th?`<img src="${th}" alt="">`:icon(o.t)}<div><b>${a?a.n:d.n}</b> <span class="tag ${tr?'t'+tr:d.spec}">${tr?TIERN[tr]+' '+d.n.toLowerCase():d.spec}</span><small>${a?a.d:d.d.replace(/^Special\. /,'')}</small></div><button class="btn" data-buy="${i}" aria-label="Buy ${a?a.n:d.n} for ${o.price} cr" ${o.price>S.credits?'disabled':''}>${o.price} cr</button></div>`}).join('');
   // hull expansion
   const ex=$('expand');const left=EN?EXPS.filter(([k])=>!(S.exp||{})[k]):[];ex.hidden=!EN;
-  if(EN)ex.innerHTML=left.length?`<span>Expand hull (${expCost()} cr):</span>`+left.map(([k,n])=>`<button class="btn" data-exp="${k}" ${expCost()>S.credits?'disabled':''}>${n}</button>`).join(''):'<span>Hull fully expanded to 9 x 7.</span>';
+  if(EN)ex.innerHTML=left.length?`<span>Expand hull (${expCost()} cr):</span>`+left.map(([k,n])=>`<button class="btn" data-exp="${k}" aria-label="Expand hull: ${n}, ${expCost()} cr" ${expCost()>S.credits?'disabled':''}>${n}</button>`).join(''):'<span>Hull fully expanded to 9 x 7.</span>';
   {const d=dmgInfo(),rate=fieldRate();$('fix').hidden=!d.missing;if(d.missing){const can=Math.min(d.missing,Math.floor(S.credits/rate)),c=Math.ceil(can*rate);$('fix').textContent=can<d.missing?`Repair ${can} of ${d.missing} (${c} cr)`:`Repair all (${Math.ceil(d.missing*rate)} cr)`;$('fix').disabled=!can;
       $('warn').insertAdjacentHTML('afterbegin',`<li>Battle damage: hull at ${Math.round(100*d.hp/d.max)}%${d.dead?`, ${d.dead} part${d.dead>1?'s':''} knocked out`:''}. Repair costs ${rate<1?'half a credit':'1 cr'} per point, or swap the part.</li>`)}}
 }
 let labOpen=false;
 function skHTML(){const EN=S.mode==='endless',sp=S.sp||0;
   const cols=SKB.map(b=>{const D=SK[b],p=bpts(b);return `<div class="br" style="--bc:${D.c}"><h4>${D.n}<span>${p}/6</span></h4>`+D.s.map((x,i)=>{const r=skr(b,i),lock=i>0&&p<i*2,can=canSk(b,i);
-    return `<button class="sn ${lock?'lock':''} ${can?'can':''} ${r===2?'max':''}" data-sk="${b}:${i}" title="${x.n}: ${x.d(Math.max(1,r))}"><b>${x.n}</b><span class="pip ${r>0?'on':''}"></span><span class="pip ${r>1?'on':''}"></span><small>${x.d(Math.max(1,r))}${r===1?`. Rank 2: ${x.d(2)}`:''}${lock?`. Needs ${i*2} points in ${D.n}`:''}</small></button>`}).join('')
+    return `<button class="sn ${lock?'lock':''} ${can?'can':''} ${r===2?'max':''}" data-sk="${b}:${i}" title="${x.n}: ${x.d(Math.max(1,r))}"><b>${x.n}</b><span class="pip ${r>0?'on':''}"></span><span class="pip ${r>1?'on':''}"></span><span class="vh">, rank ${r} of 2. </span><small>${x.d(Math.max(1,r))}${r===1?`. Rank 2: ${x.d(2)}`:''}${lock?`. Needs ${i*2} points in ${D.n}`:''}</small></button>`}).join('')
     +`<span class="anote">${p>=2?'Active skill ready':'Active skill at 2 points'}: <b>${D.act.n}</b>. ${D.act.d}.</span>`
     +(EN&&p>=6?`<button class="btn" data-mast="${b}" ${sp>mst(b)?'':'disabled'}>Mastery ${mst(b)}: ${D.m} (${mst(b)+1} pt)</button>`:'')+'</div>'}).join('');
   const mt=meta().mtop,mc=[];for(const cat of['trail','paint'])for(const k in COS[cat]){const v=COS[cat][k];if(v.mast)mc.push([v.mast,v.n+' '+(cat==='trail'?'trail':'paint')])}mc.sort((a,b)=>a[0]-b[0]);
-  return `<h3>Pilot skills</h3><p><b>${sp}</b> skill point${sp===1?'':'s'} to spend. ${EN?'You earn 1 at waves 5, 15, 25 and so on, and 1 per boss. Maxing a branch opens endless mastery.':'You earn points from the armada escort and some events, and more in endless waves.'} Skills reset when a new run starts.</p><div class="stree">${cols}</div>`
+  const body=`<p><b>${sp}</b> skill point${sp===1?'':'s'} to spend. ${EN?'You earn 1 at waves 5, 15, 25 and so on, and 1 per boss. Maxing a branch opens endless mastery.':'You earn points from the armada escort and some events, and more in endless waves.'} Skills reset when a new run starts.</p><div class="stree">${cols}</div>`
     +(EN?`<p class="mast">Mastery ${mastT()} this run, best ${mt}. Every 5 mastery points unlocks a cosmetic: ${mc.map(([n,t])=>`<span class="${mt>=n?'got':''}">${n}: ${t}</span>`).join('')}</p>`:'')
-    +(canRespec()?`<button class="btn" id="respec">Free respec (start of run only)</button>`:'')}
+    +(canRespec()?`<button class="btn" id="respec">Free respec (start of run only)</button>`:'');
+  return MOB.matches?`<details ${skOpen?'open':''}><summary id="skh"><h3>Pilot skills</h3> <span class="${sp?'has':''}">${sp||'No'} point${sp===1?'':'s'} to spend</span></summary>${body}</details>`:`<h3>Pilot skills</h3>${body}`}
 $('skills').addEventListener('click',e=>{if(B)return;const rs=e.target.closest('#respec');if(rs){if(!canRespec())return;snap();S.sp=(S.sp||0)+skTot();S.sk=normSk();SFX.scrap();save();renderBuild();return}
   const mb=e.target.closest('[data-mast]');if(mb){const b=mb.dataset.mast,c=mst(b)+1;if(S.mode!=='endless'||bpts(b)<6||(S.sp||0)<c){SFX.deny();return}snap();S.sp-=c;S.mast=S.mast||{};S.mast[b]=(S.mast[b]|0)+1;
     const t=mastT(),m=meta();let msg='';if(t>m.mtop){const old=m.mtop;m.mtop=t;lsSet('sbdMeta',m);for(const cat of['trail','paint'])for(const k in COS[cat]){const v=COS[cat][k];if(v.mast&&v.mast>old&&v.mast<=t)msg+=` Unlocked the ${v.n} ${cat} in the Stardust lab!`}}
-    SFX.repair();save();renderBuild();$('detail').innerHTML=`<b>${SK[b].n} mastery ${mst(b)}.</b> ${SK[b].m} per point.${msg}`;return}
+    SFX.repair();save();renderBuild();tell(`<b>${SK[b].n} mastery ${mst(b)}.</b> ${SK[b].m} per point.${msg}`);return}
   const nb=e.target.closest('[data-sk]');if(!nb)return;const[b,i]=[nb.dataset.sk.split(':')[0],+nb.dataset.sk.split(':')[1]];
-  if(!canSk(b,i)){SFX.deny();$('detail').innerHTML=skr(b,i)>=2?`<b>${SK[b].s[i].n} is maxed.</b>`:!(S.sp>0)?'<b>No skill points.</b> Earn more by winning fights.':`<b>Locked.</b> Put ${i*2} points into ${SK[b].n} first.`;return}
-  snap();S.sk=normSk(S.sk);S.sk[b][i]++;S.sp--;SFX.repair();save();renderBuild();const r=skr(b,i);$('detail').innerHTML=`<b>${SK[b].s[i].n} rank ${r}.</b> ${SK[b].s[i].d(r)}.${bpts(b)===2&&i===0&&r===2||bpts(b)===2?` Active skill unlocked: ${SK[b].act.n}.`:''}`});
+  if(!canSk(b,i)){SFX.deny();tell(skr(b,i)>=2?`<b>${SK[b].s[i].n} is maxed.</b>`:!(S.sp>0)?'<b>No skill points.</b> Earn more by winning fights.':`<b>Locked.</b> Put ${i*2} points into ${SK[b].n} first.`);return}
+  snap();S.sk=normSk(S.sk);S.sk[b][i]++;S.sp--;SFX.repair();save();renderBuild();const r=skr(b,i);tell(`<b>${SK[b].s[i].n} rank ${r}.</b> ${SK[b].s[i].d(r)}.${bpts(b)===2&&i===0&&r===2||bpts(b)===2?` Active skill unlocked: ${SK[b].act.n}.`:''}`)});
 const credMul=()=>1+.08*meta().lv.sal;
 function statsOf(s){const a=analyze(s);return{Hull:a.max,Evasion:a.ev,'Spare power':a.sup-a.demand,Shield:a.shMax,'Damage/turn':+a.dpt.toFixed(1),Mass:a.mass}}
 let holoT=0,holoHold=false;
@@ -1751,73 +1891,83 @@ function preview(r,c){if(holoHold||B)return;const cur=S.grid[r][c],k=r+','+c,tt=
   if(tool==='U'){const lv=(S.mk[k])||1;if(lv>=5){$('holo').hidden=true;return}mk2=Object.assign({},S.mk,{[k]:lv+1});title=`Preview: ${T[cur].n} Mk ${MKN[lv+1]}`;extra=`Cost ${upCost(cur,lv)} cr`}
   else{const bt=tt?tt.t:tool;g2=clone(S.grid);ti2=Object.assign({},S.tier);delete ti2[k];if(bt==='C')g2.forEach(row=>row.forEach((t,i)=>{if(t==='C')row[i]=null}));g2[r][c]=tool==='X'?null:bt;if(tt)ti2[k]=tt.tier;mk2=Object.assign({},S.mk);delete mk2[k];if(tt&&tt.mk>1)mk2[k]=tt.mk;
     title=tool==='X'?`Preview: scrap ${T[cur].n.toLowerCase()}`:tt?`Preview: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}`:`Preview: ${T[tool].n}`;
-    if(tool!=='X')extra=tt?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
+    if(tool==='X'){const v=salv(cur,k);extra=v<0?`Costs ${-v} cr (repairs)`:`Refund ${v} cr`}else extra=tt?'From cargo':S.free&&S.free[tool]?'Free':`Cost ${T[tool].cost} cr`}
   showHolo(title,pre,statsOf(playerShip(true,g2,mk2,ti2)),0,extra)}
-function place(r,c){const pre=statsOf(playerShip(true)),g0=JSON.stringify([S.grid,S.mk,S.tier]);placeCore(r,c);if(g0!==JSON.stringify([S.grid,S.mk,S.tier]))showHolo('Change applied',pre,statsOf(playerShip(true)),2600);tutEvent('place')}
+function place(r,c){const pre=statsOf(playerShip(true)),g0=JSON.stringify([S.grid,S.mk,S.tier]);placeCore(r,c);if(g0!==JSON.stringify([S.grid,S.mk,S.tier])){showHolo('Change applied',pre,statsOf(playerShip(true)),2600);const w=[...$('warn').querySelectorAll('li:not(.okay):not(.tierli)')].map(x=>x.textContent).join(' ');say(`${$('bgrid').querySelector(`[data-r="${r}"][data-c="${c}"]`).getAttribute('aria-label')}. ${S.credits} credits left. ${w}`)}tutEvent('place')}
+/* Credits for taking a part off the ship: its base cost (tiered parts go to cargo instead), minus what the dock would charge to
+   mend it. Without that, scrapping and rebuilding would be a free repair. Can be negative, so check credits first. */
+const salv=(t,k)=>((S.tier||{})[k]?0:T[t].cost)-Math.ceil(((S.dmg||{})[k]||0)*fieldRate());
+function cantPay(why){SFX.deny();tell(`<b>Not enough credits.</b> ${why}`);jolt($('cr').parentNode,'shake')}
+const FIXN='Damaged parts cost their repair price to remove.';
+/* takes a part off the ship: pays or charges salv, and sends tiered parts to cargo with their Mk */
+function takeOff(r,c){const t=S.grid[r][c],k=r+','+c,tr=(S.tier||{})[k];S.credits+=salv(t,k);if(tr)addT(tid(t,tr,(S.mk&&S.mk[k])||1));S.grid[r][c]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k];if(S.tier)delete S.tier[k]}
 function placeCore(r,c){
   const EN=S.mode==='endless',cur=S.grid[r][c],k=r+','+c,tt=tp(tool);S.tier=S.tier||{};S.tinv=S.tinv||{};
-  if(!unlocked(r,c)){SFX.deny();$('detail').innerHTML='<b>Locked.</b> Expand the hull (under the blueprint) to build here.';return}
-  const back=(t,key)=>{const tr=S.tier[key];if(tr){addT(tid(t,tr,(S.mk&&S.mk[key])||1));return 0}return T[t].cost};
-  const clr=key=>{if(S.dmg)delete S.dmg[key];if(S.mk)delete S.mk[key];delete S.tier[key]};
-  const dropC=()=>S.grid.forEach((row,rr)=>row.forEach((t,i)=>{const q=rr+','+i;if(t==='C'&&q!==k){S.credits+=back('C',q);row[i]=null;clr(q)}}));
+  if(!unlocked(r,c)){SFX.deny();tell('<b>Locked.</b> Expand the hull (under the blueprint) to build here.');return}
+  /* everything the new part pushes out: what is on this square, and the old cockpit when a new one goes in */
+  const outs=pt=>{const o=cur?[[r,c]]:[];if(pt==='C')S.grid.forEach((row,R)=>row.forEach((t,C)=>{if(t==='C'&&(R!==r||C!==c))o.push([R,C])}));return o};
+  const worth=o=>o.reduce((n,[R,C])=>n+salv(S.grid[R][C],R+','+C),0);
   if(tool==='U'){if(!cur)return;const lv=(S.mk&&S.mk[k])||1;
-    if(lv>=5){SFX.deny();$('detail').innerHTML=`<b>${T[cur].n} is already Mk V.</b>`;return}
-    const cost=upCost(cur,lv);if(cost>S.credits){SFX.deny();$('detail').innerHTML=`<b>Not enough credits.</b> ${T[cur].n} Mk ${MKN[lv+1]} costs ${cost} cr.`;jolt($('cr').parentNode,'shake');return}
+    if(lv>=5){SFX.deny();tell(`<b>${T[cur].n} is already Mk V.</b>`);return}
+    const cost=upCost(cur,lv);if(cost>S.credits){SFX.deny();tell(`<b>Not enough credits.</b> ${T[cur].n} Mk ${MKN[lv+1]} costs ${cost} cr.`);jolt($('cr').parentNode,'shake');return}
     snap();S.credits-=cost;S.mk[k]=lv+1;SFX.repair();save();renderBuild();
-    $('detail').innerHTML=`<b>${T[cur].n} upgraded to Mk ${MKN[lv+1]}.</b> ${lv+1<5?`Mk ${MKN[lv+2]} costs ${upCost(cur,lv+1)} cr.`:'Fully upgraded.'}`;return}
-  if(tool==='X'){if(!cur)return;SFX.scrap();snap();S.credits+=back(cur,k);S.grid[r][c]=null;clr(k);save();renderBuild();return}
+    tell(`<b>${T[cur].n} upgraded to Mk ${MKN[lv+1]}.</b> ${lv+1<5?`Mk ${MKN[lv+2]} costs ${upCost(cur,lv+1)} cr.`:'Fully upgraded.'}`);return}
+  if(tool==='X'){if(!cur)return;if(S.credits+salv(cur,k)<0){cantPay(FIXN);return}SFX.scrap();snap();takeOff(r,c);save();renderBuild();return}
   if(tt){if(!(S.tinv[tool]>0)){SFX.deny();return}
     if(cur===tt.t&&S.tier[k]===tt.tier&&((S.mk&&S.mk[k])||1)===tt.mk)return;
-    snap();if(cur)S.credits+=back(cur,k);if(tt.t==='C')dropC();
-    S.tinv[tool]--;if(!S.tinv[tool])delete S.tinv[tool];S.grid[r][c]=tt.t;clr(k);S.tier[k]=tt.tier;if(tt.mk>1){S.mk=S.mk||{};S.mk[k]=tt.mk}lastPlaced=k;SFX.place();save();renderBuild();
-    $('detail').innerHTML=`<b>${TIERN[tt.tier]} ${T[tt.t].n.toLowerCase()} installed: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}.</b> ${AB[tt.t][tt.tier-1].d}`;return}
+    const o=outs(tt.t);if(S.credits+worth(o)<0){cantPay(FIXN);return}
+    snap();o.forEach(q=>takeOff(...q));
+    S.tinv[tool]--;if(!S.tinv[tool])delete S.tinv[tool];S.grid[r][c]=tt.t;S.tier[k]=tt.tier;if(tt.mk>1){S.mk=S.mk||{};S.mk[k]=tt.mk}lastPlaced=k;SFX.place();save();renderBuild();
+    tell(`<b>${TIERN[tt.tier]} ${T[tt.t].n.toLowerCase()} installed: ${AB[tt.t][tt.tier-1].n}${mkS(tt)}.</b> ${AB[tt.t][tt.tier-1].d}`);return}
   if(cur===tool&&!S.tier[k])return;
-  const fr=S.free&&S.free[tool]>0,cost=fr?0:T[tool].cost,refund=cur&&!S.tier[k]?T[cur].cost:0;
-  if(cost>S.credits+refund){SFX.deny();$('detail').innerHTML=`<b>Not enough credits.</b> ${T[tool].n} costs ${T[tool].cost} cr. Scrap something or win a fight.`;jolt($('cr').parentNode,'shake');return}
-  snap();if(cur)S.credits+=back(cur,k);
-  if(tool==='C')dropC();
-  S.credits-=cost;if(fr)S.free[tool]--;S.grid[r][c]=tool;clr(k);lastPlaced=k;SFX.place();save();renderBuild();
+  const fr=S.free&&S.free[tool]>0,cost=fr?0:T[tool].cost,o=outs(tool);
+  if(S.credits+worth(o)<cost){cantPay(cost?`${T[tool].n} costs ${cost} cr. Scrap something or win a fight.`:FIXN);return}
+  snap();o.forEach(q=>takeOff(...q));
+  S.credits-=cost;if(fr)S.free[tool]--;S.grid[r][c]=tool;lastPlaced=k;SFX.place();save();renderBuild();
 }
 function jolt(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 $('bgrid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)place(+b.dataset.r,+b.dataset.c)});
 $('bgrid').addEventListener('pointerover',e=>{const b=e.target.closest('.cell');if(!b)return;if(DV)DV.hover({r:+b.dataset.r,c:+b.dataset.c,t:tp(tool)?tp(tool).t:tool});preview(+b.dataset.r,+b.dataset.c)});
+$('bgrid').addEventListener('focusin',e=>{const b=e.target.closest('.cell');if(!b)return;const old=$('bgrid').querySelector('[tabindex="0"]');if(old)old.tabIndex=-1;b.tabIndex=0;CUR=[+b.dataset.r,+b.dataset.c];if(b.matches(':focus-visible')){if(DV)DV.hover({r:CUR[0],c:CUR[1],t:tp(tool)?tp(tool).t:tool});preview(...CUR)}});
+$('bgrid').addEventListener('focusout',e=>{if(e.relatedTarget&&$('bgrid').contains(e.relatedTarget))return;if(DV)DV.hover(null);if(!holoHold)$('holo').hidden=true});
+$('bgrid').addEventListener('keydown',e=>{const d={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!d||!e.target.closest('.cell'))return;e.preventDefault();const n=$('bgrid').querySelector(`[data-r="${CUR[0]+d[0]}"][data-c="${CUR[1]+d[1]}"]`);if(n)n.focus()});
 $('bgrid').addEventListener('pointerleave',()=>{if(DV)DV.hover(null);if(!holoHold)$('holo').hidden=true});
-$('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){tool=b.dataset.t;SFX.select();renderBuild();tutEvent('tool')}});
+$('parts').addEventListener('click',e=>{const b=e.target.closest('.part');if(b){tool=b.dataset.t;SFX.select();renderBuild();say($('detail').textContent);tutEvent('tool')}});
 $('undo').onclick=()=>{if(hist.length){SFX.scrap();S=hist.pop();save();renderBuild()}};
-$('clear').onclick=()=>{SFX.scrap();snap();S.grid.forEach((row,r)=>row.forEach((t,i)=>{if(t&&t!=='C'){const k=r+','+i,tr=S.tier&&S.tier[k];if(tr){addT(t+':'+tr);delete S.tier[k]}else S.credits+=T[t].cost;row[i]=null;if(S.dmg)delete S.dmg[k];if(S.mk)delete S.mk[k]}}));save();renderBuild()};
+$('clear').onclick=()=>{const o=[];S.grid.forEach((row,r)=>row.forEach((t,c)=>{if(t&&t!=='C')o.push([r,c])}));if(S.credits+o.reduce((n,[r,c])=>n+salv(S.grid[r][c],r+','+c),0)<0){cantPay(FIXN);return}
+  SFX.scrap();snap();o.forEach(q=>takeOff(...q));save();renderBuild()};
 function runDust(){const dust=(S.mode==='endless'?7+Math.max(0,S.wave-1):S.map&&S.map.at?S.map.at[0]+1:0)+Math.floor((S.score||0)/1500);if(dust){const m=meta();m.dust+=dust;lsSet('sbdMeta',m)}return dust}
 function abandonRun(){if(hasRun())stRun('Abandoned',null);hist=[];ST.dust+=runDust()||0;stSave();setBest(S.mode==='endless'?S.wave-1:0,S.score||0);S=newCampaign();tool='L';save()}
-$('newgame').onclick=()=>{if(B&&!B.over)return;abandonRun();showBuild();window.scrollTo(0,0)};
+const KEEPS='You keep your stardust, cosmetics and best score, but your ship, credits and progress are lost. This cannot be undone.';
+const askEndRun=go=>ask({t:'End this run?',col:'var(--foe)',p:`You are at ${runLabel().replace(/^./,c=>c.toLowerCase())} with ${(S.score||0).toLocaleString()} pts. ${KEEPS}`,no:'Keep playing',yes:'End run',red:true,go});
+$('newgame').onclick=()=>{if(B&&!B.over)return;askEndRun(()=>{delete FK.page;abandonRun();showBuild();window.scrollTo(0,0)})};
 $('starmap').addEventListener('click',e=>{const g=e.target.closest('[data-node]');if(g)mapClick(g.dataset.node)});
+$('starmap').addEventListener('keydown',e=>{const g=(e.key==='Enter'||e.key===' ')&&e.target.closest('[data-node]');if(!g)return;e.preventDefault();if(!e.repeat)mapClick(g.dataset.node)});
 $('modeBox').addEventListener('click',e=>{const cb=e.target.closest('[data-cos]');if(cb)return buyCos(cb.dataset.cos);const b=e.target.closest('[data-meta]');if(!b)return;
   const m=meta(),u=META.find(x=>x.k===b.dataset.meta),lv=m.lv[u.k],c=u.cost[lv];if(lv>=u.max||c>m.dust){SFX.deny();return}m.dust-=c;m.lv[u.k]=lv+1;lsSet('sbdMeta',m);SFX.repair();renderBuild()});
 $('modeBox').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lab'))labOpen=e.target.open},true);
 const mkrCost=()=>Math.round((25+2*(S.mkw||S.wave))*(1+(S.mkr|0))*disc());
-function sellT(id){const q=tp(id);if(!q||!(S.tinv[id]>0)||B){SFX.deny();return}const p=sellP(id);snap();S.tinv[id]--;if(!S.tinv[id]){delete S.tinv[id];if(tool===id)tool='L'}S.credits+=p;SFX.scrap();save();renderBuild();$('detail').innerHTML=`<b>Sold.</b> The ${tname(id)} went for ${p} cr. Undo brings it back.`}
-let SELLQ=null;
+function sellT(id){const q=tp(id);if(!q||!(S.tinv[id]>0)||B){SFX.deny();return}const p=sellP(id);snap();S.tinv[id]--;if(!S.tinv[id]){delete S.tinv[id];if(tool===id)tool='L'}S.credits+=p;SFX.scrap();save();renderBuild();tell(`<b>Sold.</b> The ${tname(id)} went for ${p} cr. Undo brings it back.`)}
 $('detail').addEventListener('click',e=>{const b=e.target.closest('[data-sell]');if(!b)return;const id=b.dataset.sell,q=tp(id);if(!q||!(S.tinv[id]>0)){SFX.deny();return}
-  if(q.tier<2){sellT(id);return}SELLQ=id;SFX.click();$('sellt').textContent='Sell '+TIERN[q.tier]+'?';$('sellt').style.color='#'+TCOL[q.tier].toString(16);
-  $('sellp').textContent=`Sell one ${tname(id)} (${T[q.t].n.toLowerCase()}) for ${sellP(id)} cr? Parts this rare are hard to find again.`;$('sellyes').textContent=`Sell for ${sellP(id)} cr`;$('sellc').hidden=false;$('sellno').focus()});
-$('sellno').onclick=()=>{SELLQ=null;$('sellc').hidden=true;SFX.click()};
-$('sellyes').onclick=()=>{const id=SELLQ;SELLQ=null;$('sellc').hidden=true;if(id)sellT(id)};
-$('sellc').addEventListener('click',e=>{if(e.target.id==='sellc'){SELLQ=null;$('sellc').hidden=true}});
-$('market').addEventListener('click',e=>{if(e.target.closest('#mkreroll')){const c=mkrCost();if(c>S.credits||!S.market){SFX.deny();return}snap();S.credits-=c;const n=(S.mkr|0)+1;S.market=genMarket(S.mkw||S.wave);S.mkr=n;SFX.select();save();renderBuild();$('detail').innerHTML=`<b>New stock.</b> The trader digs out different crates. Next reroll costs ${mkrCost()} cr.`;return}
+  if(q.tier<2){sellT(id);return}SFX.click();
+  ask({t:'Sell '+TIERN[q.tier]+'?',col:'#'+TCOL[q.tier].toString(16),p:`Sell one ${tname(id)} (${T[q.t].n.toLowerCase()}) for ${sellP(id)} cr? Parts this rare are hard to find again.`,no:'Keep it',yes:`Sell for ${sellP(id)} cr`,go:()=>sellT(id)})});
+$('market').addEventListener('click',e=>{if(e.target.closest('#mkreroll')){const c=mkrCost();if(c>S.credits||!S.market){SFX.deny();return}snap();S.credits-=c;const n=(S.mkr|0)+1;S.market=genMarket(S.mkw||S.wave);S.mkr=n;SFX.select();save();renderBuild();tell(`<b>New stock.</b> The trader digs out different crates. Next reroll costs ${mkrCost()} cr.`);return}
   const b=e.target.closest('[data-buy]');if(!b||!S.market)return;const o=S.market[+b.dataset.buy];if(!o||!o.tier||o.price>S.credits){SFX.deny();return}
-  snap();S.credits-=o.price;addT(o.t+':'+o.tier);tool=o.t+':'+o.tier;S.market.splice(+b.dataset.buy,1);SFX.place();save();renderBuild()});
+  snap();S.credits-=o.price;addT(o.t+':'+o.tier);tool=o.t+':'+o.tier;S.market.splice(+b.dataset.buy,1);SFX.place();save();renderBuild();const p=document.querySelector('.part.on');if(p)focusOn(p)});
 $('expand').addEventListener('click',e=>{const b=e.target.closest('[data-exp]');if(!b)return;const c=expCost();if(c>S.credits){SFX.deny();return}
   snap();S.credits-=c;S.exp[b.dataset.exp]=true;SFX.launch();save();renderBuild()});
 $('fix').onclick=()=>{const d=dmgInfo(),rate=fieldRate();let pts=Math.min(d.missing,Math.floor(S.credits/rate));if(!pts){SFX.deny();return}snap();S.credits-=Math.ceil(pts*rate);
   for(const k of Object.keys(S.dmg)){const u=Math.min(pts,S.dmg[k]);S.dmg[k]-=u;pts-=u;if(!S.dmg[k])delete S.dmg[k];if(!pts)break}SFX.repair();save();renderBuild()};
 
 /* ======================= BATTLE ======================= */
-function log(txt,cls){B.log.unshift([txt,cls]);B.log.length=Math.min(B.log.length,30);$('log').innerHTML=B.log.map(([t,c])=>`<li class="${c||''}">${t}</li>`).join('')}
+function log(txt,cls){say(txt);B.log.unshift([txt,cls]);B.log.length=Math.min(B.log.length,30);$('log').innerHTML=B.log.map(([t,c])=>`<li class="${c||''}">${t}</li>`).join('')}
 function launch(){
   const f=curFoe(),EN=S.mode==='endless';
   B={p:playerShip(),e:foeShip(f),foe:f,turn:1,aim:null,log:[],over:false};eskApply();
   for(const s of[B.p,B.e]){const a=analyze(s);s.sh=a.shMax;s.shCap=a.shMax;s.cloak=a.cloak}
   B.hz=f.hz||null;if(B.hz==='asteroids'){B.p.evB=(B.p.evB||0)+8;B.e.evB=(B.e.evB||0)+8}
   if(BV)BV.theme(f.theme!=null?f.theme:null,f.mood);$('aFlee').querySelector('small').textContent='ends the run';
-  $('build').hidden=true;$('battle').hidden=false;document.body.classList.add('inbattle');$('log').classList.remove('open');requestAnimationFrame(battleShift);$('ename').textContent=f.n;$('log').innerHTML='';
+  $('build').hidden=true;$('battle').hidden=false;document.body.classList.add('inbattle');$('log').classList.remove('open');requestAnimationFrame(battleShift);$('ename').textContent=f.n;$('log').innerHTML='';$('battle').setAttribute('aria-label',`Battle with the ${f.n}`);$('battle').focus({preventScroll:true});
   if(BV){BV.setup();BV.hazard(B.hz);BV.w=0}SFX.launch();SFX.hum(true);SFX.music(bmus(),.2);xfade();enterFx($('battle'));
   if(f.sys){const mk=moodKey(f);log(`${EN?`Wave ${f.wave}: j`:'J'}umped into the ${f.sys} system${mk?`: ${MOODS[mk].tag}`:''}.`)}
   if(B.hz)log(`Hazard: ${HZ[B.hz].n}. ${HZ[B.hz].d[0].toUpperCase()+HZ[B.hz].d.slice(1)}.`,'');
@@ -1826,17 +1976,18 @@ function launch(){
   if(B.esk){if(B.esk.vl)B.e.cloak=(B.e.cloak||0)+1;log(`Captain skills: ${B.eskL.map(x=>ESK[x].n).join(', ')}.`,'e')}
   {B.acd={oc:0,es:0,er:0};B.oc=false;B.roll=false;B.volley=0;
     if(skTot())log(`Pilot skills: ${SKB.filter(b=>bpts(b)).map(b=>SK[b].n+' '+bpts(b)).join(', ')}.`,'p');
-    const tl=[],te=[];each(B.p,m=>{if(m.tier)tl.push(`${TIERN[m.tier]} ${abOf(m).n.toLowerCase()}`)});each(B.e,m=>{if(m.tier)te.push(`${TIERN[m.tier]} ${abOf(m).n.toLowerCase()}`)});
-    if(te.length)log(`Enemy tiered tech: ${[...new Set(te)].join(', ')}.`,'e');if(tl.length)log(`Your tiered tech is online: ${[...new Set(tl)].join(', ')}.`,'p')}
+    const tl=techOf(B.p),te=[];each(B.e,m=>{if(m.tier)te.push(`${TIERN[m.tier]} ${abOf(m).n.toLowerCase()}`)});
+    if(te.length)log(`Enemy tiered tech: ${[...new Set(te)].join(', ')}.`,'e');if(tl.length)log(`Your tiered tech is online: ${tl.map(x=>techKinds(tl)<3?`${TIERN[x.tier]} ${techNames(x).toLowerCase()}`:`${x.n} ${TIERN[x.tier]}`).join(', ')}.`,'p')}
   if(B.p.cloak)log(`Phase cloak charged: the first ${B.p.cloak>1?B.p.cloak+' hits':'hit'} will pass through.`,'p');renderBattle();window.scrollTo(0,0);tutEvent('launch');launchLore(f);stLaunch();
 }
 $('launch').onclick=launch;
 function bars(s,a,boost){
   const row=(k,v,max,col,txt)=>`<div class="bar"><span>${k}</span><div><i style="width:${max?100*v/max:0}%;background:${col}"></i></div><b>${txt}</b></div>`;
-  return row('Hull',a.hp,a.max,'var(--ok)',`${a.hp}/${a.max}`)+row('Shield',s.sh,a.shMax,'var(--sh)',`${s.sh}/${a.shMax}`)+`<div class="bar"><span>Evasion</span><div><i style="width:${(a.ev+boost)/0.7}%;background:var(--sel)"></i></div><b>${a.ev+boost}% ev${boost?' (burn)':''}</b></div>`;
+  return row('Hull',a.hp,a.max,'var(--ok)',`${a.hp}/${a.max}`)+row('Shield',s.sh,a.shMax,'var(--sh)',`${s.sh}/${a.shMax}`)+`<div class="bar"><span>Evasion</span><div><i style="width:${(a.ev+boost)/0.7}%;background:var(--sel)"></i></div><b>${a.ev+boost}%${boost?' (burn)':''}</b></div>`;
 }
 const ok=m=>m.cd===0&&(!T[m.t].w.ammo||m.ammo>0);
-function renderBattle(){
+function renderBattle(){keepFocus(drawBattle)}
+function drawBattle(){
   const pa=analyze(B.p),ea=analyze(B.e);
   if(B.aim&&!canT(B.e,...B.aim,B.p))B.aim=null;
   const myTurn=!busy&&!B.over;
@@ -1891,6 +2042,11 @@ function pickTarget(s,ai,A){
   let tot=opts.reduce((a,o)=>a+wt(o[2]),0),x=Math.random()*tot;
   for(const o of opts){x-=wt(o[2]);if(x<=0)return[o[0],o[1]]}return[opts[0][0],opts[0][1]];
 }
+/* The exposed part to shoot to open the weakest route to the cockpit (Dijkstra from the cockpit out, by the hull in the way). */
+function digTarget(s,A){let cp=null;each(s,(m,r,c)=>{if(m.t==='C'&&alive(m))cp=[r,c]});if(!cp)return null;const dist={[cp]:0},q=[[0,...cp]];
+  while(q.length){q.sort((a,b)=>a[0]-b[0]);const[d,r,c]=q.shift();if(d>dist[[r,c]])continue;if(canT(s,r,c,A))return[r,c];
+    for(const[a,b]of D4){const R=r+a,C=c+b,m=s.cells[R]&&s.cells[R][C];if(!alive(m))continue;const nd=d+m.hp+2*armOf(m,s)+3;if(!(nd>=dist[[R,C]])){dist[[R,C]]=nd;q.push([nd,R,C])}}}
+  return null}
 function startTurn(s){const a=analyze(s);s.boost=0;s.sh=Math.min(a.shMax,s.sh+(a.shN&&!(B&&B.hz==='ion')?a.shRg:0));each(s,m=>{if(m.cd>0)m.cd--});
   tierTurn(s);
   if(s.regen){let left=s.regen,got=0;each(s,m=>{if(left>0&&alive(m)&&m.hp<m.max){const h=Math.min(left,m.max-m.hp);m.hp+=h;left-=h;got+=h}});if(got&&B)log(`${B.foe.n} regenerates ${got} hull.`,'e')}}
@@ -2022,12 +2178,20 @@ async function doAction(A,D,side,kind,aim){
 }
 function volleySum(h0){const v=B.vs;B.vs=null;if(!v||!v.n)return;const d=Math.max(0,h0-analyze(B.p).hp-Math.max(0,B.p.sh));
   log(`Enemy volley: ${v.h}/${v.n} hit, ${!v.h?'all missed':d?d+' damage':'shields held'}.`,'e vs')}
+/* How often an enemy volley goes for the cockpit instead of a random part: never in the first fights, more the deeper you get. */
+const digOf=f=>f.armada?DIG.armada:f.ai<1?0:Math.min(DIG.max,DIG.base+DIG.step*(f.str||0)),DIG={base:.1,step:.02,max:.7,armada:.35};
 function aiChoose(){
   const a=analyze(B.e),ready=a.weps.filter(ok),ratio=a.hp/a.max;
   if(a.bays&&ratio<.6&&Math.random()<.4)return{kind:'repair'};
   if(!ready.length){const why=!a.weps.length?'no working weapons':a.weps.every(w=>T[w.t].w.ammo&&!(w.ammo>0))?'out of missiles':'weapons recharging';return{kind:a.bays&&ratio<.9?'repair':'evade',why}}
-  return{kind:'fire',aim:pickTarget(B.p,B.foe.ai,B.e)};
+  return{kind:'fire',aim:Math.random()<digOf(B.foe)&&digTarget(B.p,B.e)||pickTarget(B.p,B.foe.ai,B.e)};
 }
+/* Can this ship still shoot, now or once its guns recharge? Drones count, empty missile racks and unpowered guns do not. */
+const armed=s=>!!s.swarm||analyze(s).weps.some(w=>!T[w.t].w.ammo||w.ammo>0);
+/* An enemy that starts two turns in a row unable to shoot gives up. Otherwise two disarmed ships would circle forever. */
+function givesUp(){if(armed(B.e)){B.eoff=0;return false}B.eoff=(B.eoff|0)+1;
+  if(B.eoff<2){log(`${B.foe.n} has no weapons left to fire. It will surrender next turn unless it gets one back.`,'p');bark('They have nothing left to shoot with. One more turn and they will give up.','good',2,'eoff');return false}
+  log(`${B.foe.n} powers down and surrenders.`,'p');return true}
 async function act(kind){
   if(busy||!B||B.over)return;tutEvent('act');
   if(kind==='flee'){B.over=true;return end(false,true)}
@@ -2035,12 +2199,13 @@ async function act(kind){
   const after=(s,sd)=>{if(s.doomed&&!B.over){s.doomed--;if(!s.doomed){B.over=true;B.lost=B.lost||sd;log(`${sd==='p'?'Your':B.foe.n+"'s"} command bridge finally goes dark.`,sd)}}};
   B.actor='p';await doAction(B.p,B.e,'p',kind,B.aim);B.actor=null;after(B.p,'p');
   if(B.over)return end(B.lost==='e');
-  await wait(450);startTurn(B.e);await eskTurn();const k=aiChoose();B.ewhy=k.why;
+  await wait(450);startTurn(B.e);await eskTurn();if(givesUp()){B.over=true;B.sur=true;return end(true)}const k=aiChoose();B.ewhy=k.why;
   const vh0=analyze(B.p).hp+B.p.sh;B.vs={n:0,h:0};B.actor='e';await doAction(B.e,B.p,'e',k.kind,k.aim);volleySum(vh0);B.actor=null;after(B.e,'e');
   if(B.over)return end(B.lost==='e');
   if(B.hz){await hazardRound();if(B.over)return end(B.lost==='e')}
   if(B.acd)for(const k in B.acd)if(B.acd[k]>0)B.acd[k]--;
   startTurn(B.p);B.turn++;busy=false;renderBattle();
+  {const a=analyze(B.p),b=analyze(B.e);say(`Turn ${B.turn}, your move. Your hull ${a.hp} of ${a.max}, shield ${B.p.sh}. ${B.foe.n} hull ${b.hp} of ${b.max}, shield ${B.e.sh}.`)}
 }
 $('acts2').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt||busy||!B||B.over)return;const id=bt.dataset.act,b=SKB.find(x=>SK[x].act.id===id),a=SK[b].act;B.acd=B.acd||{};if(B.acd[id]>0||bpts(b)<2)return;
   B.acd[id]=a.cd;const p=G3.ok&&ship3('p')?ship3('p').outer.getWorldPosition(V3()):null;
@@ -2048,7 +2213,7 @@ $('acts2').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');
   if(id==='es'){B.p.sh+=15;SFX.shield('p');log('Emergency shield: +15 shield.','p');if(p)floatAt(p,'+15 shield','shd');const s3=ship3('p');if(s3&&s3.bubble){s3.bubble.material.uniforms.uHit.value=0;s3.bubble.visible=true}}
   if(id==='er'){B.roll=true;SFX.evade('p');log('Evasive roll ready: the next shot that would hit you misses.','p');if(p)floatAt(p,'ROLL READY','heal')}
   renderBattle()});
-$('aFire').onclick=()=>act('fire');$('aEvade').onclick=()=>act('evade');$('aRepair').onclick=()=>act('repair');$('aFlee').onclick=()=>act('flee');
+$('aFire').onclick=()=>act('fire');$('aEvade').onclick=()=>act('evade');$('aRepair').onclick=()=>act('repair');$('aFlee').onclick=()=>{if(busy||!B||B.over)return;ask({t:'Retreat?',col:'var(--foe)',p:`Breaking off from the ${B.foe.n} ends the run. ${KEEPS}`,no:'Keep fighting',yes:'Retreat',red:true,go:()=>act('flee')})};
 
 async function breakup(side){
   const s=side==='p'?B.p:B.e,S3=ship3(side),cells=[];each(s,(m,r,c)=>{if(alive(m))cells.push([m,r,c])});
@@ -2060,16 +2225,16 @@ async function breakup(side){
 }
 async function end(win,fled){
   busy=true;renderBattle();
-  if(!fled){const ls=win?'e':'p',K3=ship3(ls);if(BV&&K3&&G3.ok){$('cineT').textContent=win?'TARGET DESTROYED':'SHIP LOST';BV.killcam(K3.outer.getWorldPosition(V3()))}await wait(300);await breakup(ls);await wait(1300);if(BV)BV.killEnd()}
+  if(B.sur)await wait(900);else if(!fled){const ls=win?'e':'p',K3=ship3(ls);if(BV&&K3&&G3.ok){$('cineT').textContent=win?'TARGET DESTROYED':'SHIP LOST';BV.killcam(K3.outer.getWorldPosition(V3()))}await wait(300);await breakup(ls);await wait(1300);if(BV)BV.killEnd()}
   busy=false;SFX.hum(false);win?SFX.win():SFX.lose();
   const f=B.foe;let t,p,btn='Back to dry dock';
-  stEnd(win,f);{const c=capOf(f);CAPQ={cap:c,line:win?c.defeat:fled?c.flee:c.gloat};cxCap(c,win?'Defeated':fled?'You retreated':'Destroyed your ship')}
+  stEnd(win,f);{const c=capOf(f);CAPQ={cap:c,line:win?c.defeat:fled?c.flee:c.gloat};cxCap(c,B.sur?'Surrendered to you':win?'Defeated':fled?'You retreated':'Destroyed your ship')}
   if(S.mode==='endless')return endEndless(win,fled);
   if(win){const n=selNode(),rw=Math.round(f.reward*credMul()),jb=Math.max(0,12-B.turn)*15,pts=100*((n?n.c:6)+1)+jb+(f.elite?300:0)+(f.armada?1000:0);S.credits+=rw;S.score=(S.score||0)+pts;const ptx=` +${pts} pts.`;
-    if(f.armada&&S.map.arm===0){S.map.arm=1;patchDmg(.5);t='Escort destroyed';p=`The ${f.n} breaks apart. +${rw} cr.${ptx}${gainSP(1)} The armada flagship, the ${FOES[4].n}, moves in. There is no time to dock: your crew patches half the damage on the fly.`;btn='Engage the flagship';nextLaunch=true}
-    else if(f.armada){const m=meta();m.dust+=15;lsSet('sbdMeta',m);t='Armada defeated';const ep=randTier(2);addT(ep);p=`The ${f.n} is drifting wreckage and the sector is yours.${ptx} +15 stardust for the Stardust lab. Armada spoils: an ${tname(ep)} (${T[ep[0]].n.toLowerCase()}) is in your cargo. Your run keeps going: ship, cargo, credits, skills and score carry straight on into endless waves, with a new system and a tougher ship every wave and a boss every 10th.`;btn='Into endless waves';const inv=S.inv,ti=S.tier,tv=S.tinv,sk0=S.sk,sp0=S.sp,sc0=S.score;S=newEndless(S.grid,S.credits,true);S.score=sc0;S.inv=Object.assign(S.inv,inv);S.tier=ti||{};S.tinv=tv||{};S.sk=normSk(sk0);S.sp=Math.max(S.sp,sp0||0);hist=[]}
+    if(f.armada&&S.map.arm===0){S.map.arm=1;patchDmg(.5);t=B.sur?'Escort surrenders':'Escort destroyed';p=`The ${f.n} ${B.sur?'surrenders':'breaks apart'}. +${rw} cr.${ptx}${gainSP(1)} The armada flagship, the ${FOES[4].n}, moves in. There is no time to dock: your crew patches half the damage on the fly.`;btn='Engage the flagship';nextLaunch=true}
+    else if(f.armada){const m=meta();m.dust+=15;lsSet('sbdMeta',m);t='Armada defeated';const ep=randTier(2);addT(ep);p=`The ${f.n} ${B.sur?'surrenders':'is drifting wreckage'} and the sector is yours.${ptx} +15 stardust for the Stardust lab. Armada spoils: an ${tname(ep)} (${T[ep[0]].n.toLowerCase()}) is in your cargo. Your run keeps going: ship, cargo, credits, skills and score carry straight on into endless waves, with a new system and a tougher ship every wave and a boss every 10th.`;btn='Into endless waves';const inv=S.inv,ti=S.tier,tv=S.tinv,sk0=S.sk,sp0=S.sp,sc0=S.score;S=newEndless(S.grid,S.credits,true);S.score=sc0;S.inv=Object.assign(S.inv,inv);S.tier=ti||{};S.tinv=tv||{};S.sk=normSk(sk0);S.sp=Math.max(S.sp,sp0||0);hist=[]}
     else{if(n)enterNode(n);patchDmg(.5);let drop='';if(f.elite){const spx='';{const id=randTier(Math.random()<.14?2:1);addT(id);drop=` Elite salvage: ${/^[aeiou]/.test(tname(id))?'an':'a'} ${tname(id)} (${T[id[0]].n.toLowerCase()}) is in your cargo.`}drop+=spx}
-      t='Contact destroyed';p=`The ${f.n} breaks apart after ${B.turn} turns. +${rw} cr.${ptx} Your crew patched half the damage.${drop} Pick your next jump on the star map.`}}
+      t=B.sur?'Contact surrenders':'Contact destroyed';p=`The ${f.n} ${B.sur?'surrenders':'breaks apart'} after ${B.turn} turns. +${rw} cr.${ptx} Your crew patched half the damage.${drop} Pick your next jump on the star map.`}}
   else return runOver(fled);
   save();modal(t,p,win?'var(--sel)':'var(--foe)');$('mopts').hidden=true;$('mb').hidden=false;$('mb').textContent=btn;$('mb').focus();
 }
@@ -2106,21 +2271,22 @@ function endEndless(win,fled){
   const tOpt=tq?{k:'tier',h:`${f.boss?'Boss drop':'Lucky find'}: ${TIERN[tq.tier]} ${T[tq.t].n.toLowerCase()}`,d:`${AB[tq.t][tq.tier-1].n}: ${AB[tq.t][tq.tier-1].d}`}:null;
   const opts=[{k:'cr',h:'Credit cache',d:`+${cr} cr`},{k:'fix',h:'Field repair',d:d.missing?`Fix all ${d.missing} points of hull damage (hull at ${Math.round(100*d.hp/d.max)}%)`:'Hull is already sound. Adds 25 cr instead.'},
     tOpt&&!f.boss?tOpt:{k:'part',h:`Salvaged ${T[pt].n.toLowerCase()}${n>1?' x2':''}`,d:`Install ${n>1?'them':'it'} for free (worth ${T[pt].cost*n} cr)`}];if(f.boss&&tOpt)opts.push(tOpt);
-  pickModal(f.boss?'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} breaks apart. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''}${spMsg} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
+  pickModal(f.boss?B.sur?'Boss surrenders':'Boss destroyed':`Wave ${wv} cleared`,`The ${f.n} ${B.sur?'surrenders':'breaks apart'}. +${reward} cr and +${pts} pts${bonus?` (${bonus} for a quick kill)`:''}${f.boss?', with a 1000 pt boss bonus':''}. Your crew patched ${Math.round(patch*100)}% of the damage.${mkt?' A black market trader has docked.':''}${spMsg} Pick one piece of salvage:`,'var(--sel)',opts,o=>{
     if(o.k==='cr')S.credits+=cr;else if(o.k==='fix'){if(d.missing)S.dmg={};else S.credits+=25}else if(o.k==='tier'){addT(tid);tool=tid}else{S.free[pt]=(S.free[pt]||0)+n;tool=pt}
     save();
     finishWin()});
 }
-{const bs=[$('snd'),$('snd2')],paint=()=>bs.forEach(sb=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.setAttribute('aria-pressed',SFX.muted)});paint();bs.forEach(sb=>sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()})}
-const MOB=matchMedia('(max-width: 699px)');
-function battleShift(){if(!BV||!BV.setShift)return;if(!MOB.matches||$('battle').hidden){BV.setShift(0);return}
-  const ar=$('arena').getBoundingClientRect(),top=document.querySelector('.hud3').getBoundingClientRect().bottom-ar.top,ctl=document.body.classList.contains('plans')?$('tacs'):$('console'),bot=ar.bottom-ctl.getBoundingClientRect().top;
+{const bs=[$('snd'),$('snd2')],paint=()=>bs.forEach(sb=>{sb.textContent=SFX.muted?'Sound off':'Sound on';sb.classList.toggle('mut',SFX.muted)});paint();bs.forEach(sb=>sb.onclick=()=>{SFX.setMuted(!SFX.muted);paint();SFX.click()})}
+function battleShift(){if(!BV||!BV.setShift)return;if($('battle').hidden){BV.setShift(0);return}
+  const ar=$('arena').getBoundingClientRect(),top=document.querySelector('.hud3').getBoundingClientRect().bottom-ar.top;
+  BV.setClear(MOB.matches?0:top);if(!MOB.matches){BV.setShift(0);return}
+  const ctl=document.body.classList.contains('plans')?$('tacs'):$('console'),bot=ar.bottom-ctl.getBoundingClientRect().top;
   BV.setShift((bot-top*.6)/2)}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>battleShift());['console','tacs','arena'].forEach(id=>ro.observe($(id)))}
-MOB.addEventListener?MOB.addEventListener('change',battleShift):MOB.addListener(battleShift);
+onMQ(MOB,battleShift);
 $('plansBtn').onclick=()=>{const on=document.body.classList.toggle('plans');$('plansBtn').setAttribute('aria-pressed',on);SFX.click();battleShift()};
 $('log').addEventListener('click',()=>{if(MOB.matches)$('log').classList.toggle('open')});
-{const mb2=$('mus'),paint=()=>{mb2.textContent=SFX.musOn()?'Music on':'Music off';mb2.setAttribute('aria-pressed',!SFX.musOn())};paint();mb2.onclick=()=>{SFX.setMusic(!SFX.musOn());paint();SFX.click()}}
+{const mb2=$('mus'),paint=()=>{mb2.textContent=SFX.musOn()?'Music on':'Music off';mb2.classList.toggle('mut',!SFX.musOn())};paint();mb2.onclick=()=>{SFX.setMusic(!SFX.musOn());paint();SFX.click()}}
 function showBuild(){setTimeout(cxOwn,400);SFX.hum(false);SFX.music('dock',0);annReset();if(!$('battle').hidden)xfade();enterFx($('build'));if(BV)BV.killEnd();B=null;busy=false;document.body.classList.remove('inbattle');$('battle').hidden=true;$('build').hidden=false;renderBuild();if(BV&&BV.setShift)BV.setShift(0)}
 
 /* ======================= WORLD, CAPTAINS, CODEX ======================= */
@@ -2225,7 +2391,7 @@ function cxName(k){const e=cxAll().find(x=>x.k===k);return e?e.t:k}
 function cxToast(){if(CXT)return;const el=$('cxt');if(!CXQ.length)return;if(!$('title').hidden||!$('story').hidden){CXT=setTimeout(()=>{CXT=0;cxToast()},1500);return}
   const ks=CXQ.splice(0,CXQ.length>2?CXQ.length:1);$('cxtt').textContent=ks.length>1?`${ks.length} new entries: ${ks.slice(0,3).map(cxName).join(', ')}${ks.length>3?'…':''}`:cxName(ks[0]);
   el.dataset.k=ks[0];el.classList.add('on');SFX.select();CXT=setTimeout(()=>{el.classList.remove('on');CXT=setTimeout(()=>{CXT=0;cxToast()},400)},3400)}
-function cxBadge(){const c=cx(),n=Object.keys(c.u).filter(k=>!c.seen[k]).length,b=$('cxn');if(b){b.hidden=!n;b.textContent=n}}
+function cxBadge(){const c=cx(),n=Object.keys(c.u).filter(k=>!c.seen[k]).length,b=$('cxn');if(b){b.hidden=!n;b.textContent=n}$('cxb').setAttribute('aria-label',n?`Codex, ${n} new`:'Codex')}
 function cxCap(cap,res){if(!cap)return;const c=cx();let e=c.caps.find(x=>x.seed===cap.seed);const isNew=!e;
   if(!e){e={seed:cap.seed,full:cap.full,title:cap.title,fac:cap.fac,boss:cap.boss?1:0,taunt:cap.taunt,defeat:cap.defeat,gloat:cap.gloat,flee:cap.flee,met:Date.now(),n:0};c.caps.unshift(e);if(c.caps.length>60){const x=c.caps.pop();delete c.u['c:'+x.seed]}}
   if(res){e.res=res;e.n=(e.n||0)+1}lsSet('sbdCodex',c);if(isNew)cxUnlock('c:'+cap.seed);cxBadge()}
@@ -2242,14 +2408,15 @@ function bossCard(f,c){const bc=$('bcard'),col=FACS[c.fac].glow,mk=moodKey(f);bc
 let cxCat='world',cxSel=null;
 function openCodex(k){closeSet();const c=cx(),all=cxAll();if(k){const e=all.find(x=>x.k===k);if(e){cxCat=e.cat;cxSel=k}}$('codex').hidden=false;renderCodex();setTimeout(()=>$('cxclose').focus({preventScroll:true}),50)}
 function closeCodex(){$('codex').hidden=true;cxBadge()}
-function renderCodex(){const c=cx(),all=cxAll(),got=all.filter(e=>c.u[e.k]);$('cxcount').textContent=`${got.length} entries discovered`;
-  $('cxtabs').innerHTML=CXCATS.map(([k,n])=>{const tot=all.filter(e=>e.cat===k),u=tot.filter(e=>c.u[e.k]),nw=u.some(e=>!c.seen[e.k]);return`<button data-c="${k}" class="${k===cxCat?'on':''}">${n}<small>${k==='cap'?u.length:u.length+'/'+tot.length}</small>${nw?' <span class="cxn" style="min-width:8px;height:8px;padding:0"></span>':''}</button>`}).join('');
+function renderCodex(){keepFocus(drawCodex)}
+function drawCodex(){const c=cx(),all=cxAll(),got=all.filter(e=>c.u[e.k]);$('cxcount').textContent=`${got.length} entries discovered`;
+  $('cxtabs').innerHTML=CXCATS.map(([k,n])=>{const tot=all.filter(e=>e.cat===k),u=tot.filter(e=>c.u[e.k]),nw=u.some(e=>!c.seen[e.k]);return`<button data-c="${k}" class="${k===cxCat?'on':''}" aria-current="${k===cxCat}">${n}<small>${k==='cap'?u.length:u.length+'/'+tot.length}</small>${nw?' <span class="cxn" style="min-width:8px;height:8px;padding:0"></span><span class="vh">, new entries</span>':''}</button>`}).join('');
   const list=all.filter(e=>e.cat===cxCat);if(!cxSel||!list.some(e=>e.k===cxSel&&c.u[e.k]))cxSel=(list.find(e=>c.u[e.k])||{}).k||null;
-  $('cxlist').innerHTML=list.length?list.map(e=>c.u[e.k]?`<button data-k="${e.k}" class="${e.k===cxSel?'on':''}">${!c.seen[e.k]?'<i class="nw"></i>':''}${e.t}</button>`:`<button class="lk" disabled>??? Not yet discovered</button>`).join(''):`<button class="lk" disabled>No captains met yet</button>`;
+  $('cxlist').innerHTML=list.length?list.map(e=>c.u[e.k]?`<button data-k="${e.k}" class="${e.k===cxSel?'on':''}" aria-current="${e.k===cxSel}">${!c.seen[e.k]?'<i class="nw"></i><span class="vh">New: </span>':''}${e.t}</button>`:`<button class="lk" disabled>??? Not yet discovered</button>`).join(''):`<button class="lk" disabled>No captains met yet</button>`;
   const e=all.find(x=>x.k===cxSel),el=$('cxent');if(!e){el.innerHTML='<p>Nothing discovered here yet. Keep flying.</p>';return}
   if(!c.seen[e.k]){c.seen[e.k]=1;lsSet('sbdCodex',c)}
   let art='',sub=CXCATS.find(x=>x[0]===e.cat)[1],body=`<p>${e.d}</p>`;
-  if(e.cap){const k=e.cap,F=FACS[k.fac];art=`<img class="art" src="${portrait(k)}" alt="">`;sub=`${k.title} · ${F.n}`;body=`<p>${k.boss?'A boss-class commander. ':''}${F.n} captain. Last encounter: <b>${k.res||'Met in battle'}</b>${k.n>1?` (${k.n} fights)`:''}.</p><q style="--fc:${F.glow}">${k.taunt}</q>${k.res?`<q style="--fc:${F.glow}">${k.res==='Defeated'?k.defeat:k.res==='You retreated'?(k.flee||k.gloat):k.gloat}</q>`:''}`}
+  if(e.cap){const k=e.cap,F=FACS[k.fac];art=`<img class="art" src="${portrait(k)}" alt="">`;sub=`${k.title} · ${F.n}`;body=`<p>${k.boss?'A boss-class commander. ':''}${F.n} captain. Last encounter: <b>${k.res||'Met in battle'}</b>${k.n>1?` (${k.n} fights)`:''}.</p><q style="--fc:${F.glow}">${k.taunt}</q>${k.res?`<q style="--fc:${F.glow}">${k.res==='Defeated'||k.res==='Surrendered to you'?k.defeat:k.res==='You retreated'?(k.flee||k.gloat):k.gloat}</q>`:''}`}
   else if(e.fac){const F=FACS[e.fac];art=`<div class="art" style="display:grid;place-items:center;background:radial-gradient(circle,${F.c2},#050a16);border-color:${F.glow}"><svg viewBox="0 0 60 60" width="70" height="70"><path d="M30 4l22 10v16c0 14-10 22-22 26C18 52 8 44 8 30V14z" fill="${F.c1}" stroke="${F.c3}" stroke-width="3"/><text x="30" y="38" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="20" fill="${F.c3}">${F.n.split(' ').map(w=>w[0]).join('')}</text></svg></div>`}
   else if(e.mood){const M=MOODS[e.mood],hs=x=>`hsl(${Math.round((((x%1)+1)%1)*360)},70%,45%)`;art=`<div class="art" style="background:radial-gradient(circle at 70% 30%,hsl(${Math.round(M.sun[0]*360)},${Math.round(M.sun[1]*100)}%,${Math.round(M.sun[2]*100)}%) 0,transparent 22%),radial-gradient(ellipse at 30% 60%,${hs(M.h)},transparent 60%),radial-gradient(ellipse at 70% 80%,${hs(M.h+(e.mood==='aurora'?.45:.06))},transparent 55%),#03060e"></div>`}
   else if(e.part){const im=thumb(e.part);art=im?`<img class="art" src="${im}" alt="">`:G3.ok?thPH(e.part,'art'):''}
@@ -2313,7 +2480,8 @@ const ago=t=>{const d=(Date.now()-t)/1000;return d<3600?`${Math.max(1,Math.round
 const SHTH={};
 function shipThumb(r,w,h){const k=JSON.stringify([r.grid,r.mk,r.tier])+w;if(SHTH[k])return SHTH[k];if(!G3.ok)return null;try{return SHTH[k]=snapshot(playerShip(true,r.grid,r.mk||{},r.tier||{}),'p',w,h,V3(1.1,1,1.4))}catch(e){return null}}
 const thImg=(r,w,h)=>{const u=shipThumb(r,w,h);return u?`<img class="th" src="${u}" alt="">`:`<div class="th"></div>`};
-function renderOvl(){const D=OVDEF[OVK];if(!D)return;$('ovt').textContent=D.t;$('ovtabs').innerHTML=D.tabs.map(([k,n])=>`<button data-c="${k}" class="${k===OVT?'on':''}">${n}</button>`).join('');$('ovtabs').hidden=!D.tabs.length;
+function renderOvl(){keepFocus(drawOvl)}
+function drawOvl(){const D=OVDEF[OVK];if(!D)return;$('ovt').textContent=D.t;$('ovtabs').innerHTML=D.tabs.map(([k,n])=>`<button data-c="${k}" class="${k===OVT?'on':''}" aria-current="${k===OVT}">${n}</button>`).join('');$('ovtabs').hidden=!D.tabs.length;
   const b=$('ovb');let h='';$('ovs').textContent='';
   if(OVK==='rec'&&OVT==='ach'){const g=achGot(),n=ACH.filter(a=>g[a[1]]).length;$('ovs').textContent=`${n} of ${ACH.length} unlocked`;
     for(const[ck,cn]of ACHC){h+=`<h4>${cn}</h4><div class="achs">`+ACH.filter(a=>a[0]===ck).map(([c,id,nm,d,f,t])=>{const got=g[id];let v=0;try{v=Math.min(t,f())}catch(e){}
@@ -2329,14 +2497,14 @@ function renderOvl(){const D=OVDEF[OVK];if(!D)return;$('ovt').textContent=D.t;$(
     h=`<p class="hgmsg">${HGMSG||'Save the design on your blueprint. <b>Build</b> adds the parts you can afford into empty squares (cockpit and existing parts stay put). <b>Guide</b> shows the design as faint outlines on your blueprint so you can build it up over the run.'}</p>
       <div class="hgsave"><input id="bpn" maxlength="28" placeholder="Name this design" value="${esc(defName())}" aria-label="Design name"><button id="bpsave" class="btn go" style="flex:0 0 auto" ${bps.length>=12||inB?'disabled':''}>Save current design</button>${S.guide?'<button id="bpgoff" class="btn" style="flex:0 0 auto">Hide guide</button>':''}</div>
       <div class="bps">${bps.map((p,i)=>`<div class="bp ${S.guideId===p.id?'gd':''}">${thImg(p,480,240)}<b>${esc(p.name)}</b><small>${p.parts} parts · ${p.cost} cr of standard parts · saved ${ago(p.t)}</small><div class="row"><button class="btn" data-a="build" data-i="${i}" ${inB?'disabled':''}>Build</button><button class="btn" data-a="guide" data-i="${i}">${S.guideId===p.id?'Guide on':'Guide'}</button><button class="btn" data-a="ren" data-i="${i}">Rename</button><button class="btn" data-a="del" data-i="${i}">Delete</button></div></div>`).join('')||'<p class="hint">No saved designs yet.</p>'}</div>`}
-  else if(OVK==='gset'&&OVT==='gfx'){h=`<div class="sets"><h4>Graphics quality</h4><div class="seg" id="gqseg">${['auto','low','med','high'].map(q=>`<button data-q="${q}" class="${(q==='auto'?GQA:!GQA&&GQ===q)?'on':''}">${q==='med'?'Medium':q[0].toUpperCase()+q.slice(1)}</button>`).join('')}</div>${GQA?`<p class="note">Auto picked <b>${GQ==='med'?'Medium':GQ[0].toUpperCase()+GQ.slice(1)}</b> for this device, and steps down if the frame rate drops.</p>`:''}
+  else if(OVK==='gset'&&OVT==='gfx'){h=`<div class="sets"><h4>Graphics quality</h4><div class="seg" id="gqseg">${['auto','low','med','high'].map(q=>`<button data-q="${q}" class="${(q==='auto'?GQA:!GQA&&GQ===q)?'on':''}" aria-pressed="${q==='auto'?GQA:!GQA&&GQ===q}">${q==='med'?'Medium':q[0].toUpperCase()+q.slice(1)}</button>`).join('')}</div>${GQA?`<p class="note">Auto picked <b>${GQ==='med'?'Medium':GQ[0].toUpperCase()+GQ.slice(1)}</b> for this device, and steps down if the frame rate drops.</p>`:''}
       <p class="note">Low: no bloom glow, sharper on battery, fewer particles. Medium: softer glow, lower resolution, fewer particles. High: full glow and resolution.</p></div>`}
   else if(OVK==='gset'&&OVT==='audio'){const V=SFX.vol();h=`<div class="sets"><h4>Volume</h4>${[['master','Master'],['music','Music'],['sfx','Effects'],['voice','Ship AI voice']].map(([k,n])=>`<label class="srow"><span>${n}</span><input type="range" min="0" max="100" value="${Math.round(V[k]*100)}" data-v="${k}"><output>${Math.round(V[k]*100)}%</output></label>`).join('')}
-      <div class="tgl"><button id="vtg" aria-pressed="${voiceOn()}">${voiceOn()?'On':'Off'}</button><span>Spoken Ship AI callouts (uses your browser's speech voice)</span></div>
-      <div class="tgl"><button id="mtg" aria-pressed="${!SFX.muted}">${SFX.muted?'Off':'On'}</button><span>All sound</span></div></div>`}
-  else if(OVK==='gset'&&OVT==='access'){h=`<div class="sets"><h4>Colour-blind friendly mode</h4><div class="tgl"><button id="cbtg" aria-pressed="${cbOn()}">${cbOn()?'On':'Off'}</button><span>Swaps tier, health and damage colours for a palette that works with red-green colour blindness, and labels tiers with letters (R, E, L).</span></div>
+      <div class="tgl"><button id="vtg" aria-labelledby="vtgl vtg" aria-pressed="${voiceOn()}">${voiceOn()?'On':'Off'}</button><span id="vtgl">Spoken Ship AI callouts (uses your browser's speech voice)</span></div>
+      <div class="tgl"><button id="mtg" aria-labelledby="mtgl mtg" aria-pressed="${!SFX.muted}">${SFX.muted?'Off':'On'}</button><span id="mtgl">All sound</span></div></div>`}
+  else if(OVK==='gset'&&OVT==='access'){h=`<div class="sets"><h4 id="cbh">Colour-blind friendly mode</h4><div class="tgl"><button id="cbtg" aria-labelledby="cbh cbtg" aria-describedby="cbtgl" aria-pressed="${cbOn()}">${cbOn()?'On':'Off'}</button><span id="cbtgl">Swaps tier, health and damage colours for a palette that works with red-green colour blindness, and labels tiers with letters (R, E, L).</span></div>
       <h4>Motion</h4><p class="note">Screen shake, hit-stop and transitions follow your device's "reduce motion" setting.</p></div>`}
-  else if(OVK==='gset'&&OVT==='keys'){h=`<div class="sets"><h4>Keyboard shortcuts</h4><p class="note">Click a key to change it, then press the new key. Esc cancels, Backspace clears.</p><div class="keys">${KACT.map(([a,n])=>`<div class="krow"><span>${n}</span><button data-k="${a}" class="${KCAP===a?'cap':''}">${KCAP===a?'press a key':keyName(KB[a])}</button></div>`).join('')}</div><p><button id="kreset" class="btn">Reset to defaults</button></p></div>`}
+  else if(OVK==='gset'&&OVT==='keys'){h=`<div class="sets"><h4>Keyboard shortcuts</h4><p class="note">Click a key to change it, then press the new key. Esc cancels, Backspace clears. On the blueprint, arrow keys move between squares and Enter uses the selected part.</p><div class="keys">${KACT.map(([a,n])=>`<div class="krow"><span>${n}</span><button data-k="${a}" class="${KCAP===a?'cap':''}" aria-label="${n}: ${KCAP===a?'press a key':keyName(KB[a])}">${KCAP===a?'press a key':keyName(KB[a])}</button></div>`).join('')}</div><p><button id="kreset" class="btn">Reset to defaults</button></p></div>`}
   b.innerHTML=h;wireOvl()}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function defName(){const f=(capOf(curFoe()||{n:'x'})||{}).title;let n=0;each(mkShip(S.grid),()=>n++);return `Design ${((lsGet('sbdBP')||[]).length+1)} · ${n} parts`}
@@ -2345,7 +2513,7 @@ function wireOvl(){const b=$('ovb');
   if(OVK==='hangar'){const sv=$('bpsave');if(sv)sv.onclick=()=>{const bps=lsGet('sbdBP')||[];const[c,n]=bpCost(S.grid);bps.unshift({id:Date.now(),name:($('bpn').value||'Untitled').slice(0,28),grid:clone(S.grid),parts:n,cost:c,t:Date.now()});lsSet('sbdBP',bps.slice(0,12));ST.bp=1;stSave();achCheck();SFX.place();HGMSG='<b>Design saved.</b>';renderOvl()};
     const go=$('bpgoff');if(go)go.onclick=()=>{S.guide=null;S.guideId=null;save();renderBuild();HGMSG='Guide hidden.';renderOvl()};
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const bps=lsGet('sbdBP')||[],i=+x.dataset.i,p=bps[i];if(!p)return;const a=x.dataset.a;
-      if(a==='del'){bps.splice(i,1);lsSet('sbdBP',bps);if(S.guideId===p.id){S.guide=null;S.guideId=null;save();renderBuild()}HGMSG=`Deleted <b>${esc(p.name)}</b>.`;renderOvl()}
+      if(a==='del'){bps.splice(i,1);lsSet('sbdBP',bps);if(S.guideId===p.id){S.guide=null;S.guideId=null;save();renderBuild()}HGMSG=`Deleted <b>${esc(p.name)}</b>.`;renderOvl();focusOn(b)}
       else if(a==='ren'){const card=x.closest('.bp'),nb=card.querySelector('b');nb.innerHTML=`<input value="${esc(p.name)}" maxlength="28" style="width:100%;min-height:34px;border-radius:4px;border:1px solid var(--hud);background:#061a36;color:var(--ink);padding:0 8px;font:inherit">`;const inp=nb.querySelector('input');inp.focus();inp.select();
         const done=()=>{p.name=(inp.value||p.name).slice(0,28);lsSet('sbdBP',bps);renderOvl()};inp.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape')renderOvl()};inp.onblur=done}
       else if(a==='guide'){if(S.guideId===p.id){S.guide=null;S.guideId=null}else{S.guide=clone(p.grid);S.guideId=p.id}save();renderBuild();HGMSG=S.guide?`Guide on: <b>${esc(p.name)}</b> shows as faint outlines on your blueprint.`:'Guide hidden.';renderOvl()}
@@ -2371,7 +2539,7 @@ function bpBuild(p){if(B&&!B.over)return'Finish the fight first.';const h0=hist.
 $('hangarb').onclick=()=>openOvl('hangar');
 /* colour-blind */
 const cbOn=()=>{try{return localStorage.getItem('sbdCB')==='1'}catch(e){return false}};
-function cbApply(){const on=cbOn();document.body.classList.toggle('cb',on);const P=on?[0,0x56B4E9,0xCC79A7,0xF0E442]:[0,0x4da3ff,0xb46bff,0xffc23d];for(let i=1;i<4;i++){TCOL[i]=P[i];if(window.THREE&&MAT['gem'+i]){MAT['gem'+i].color.set(P[i]).multiplyScalar(1.8);MAT['gsp'+i].color.set(P[i])}}}
+function cbApply(){document.body.classList.toggle('cb',cbOn());const cs=getComputedStyle(document.body);for(let i=1;i<4;i++)TCOL[i]=cs.getPropertyValue('--t'+i).split(',').reduce((a,v)=>a*256+(+v),0);if(window.THREE)tierRepaint()}
 /* key bindings */
 const KACT=[['fire','Fire'],['evade','Evasive burn'],['repair','Repair'],['flee','Retreat (ends the run)'],['a1','Active skill 1'],['a2','Active skill 2'],['a3','Active skill 3'],['target','Cycle enemy target'],['launch','Launch'],['undo','Undo'],['hangar','Hangar'],['codex','Codex'],['rec','Pilot record'],['gset','Game settings'],['mute','Sound on or off']];
 const KDEF={fire:'f',evade:'e',repair:'r',flee:'',a1:'1',a2:'2',a3:'3',target:'t',launch:'l',undo:'z',hangar:'h',codex:'c',rec:'p',gset:'o',mute:'m'};
@@ -2384,9 +2552,9 @@ function kAct(a){const bt=!$('battle').hidden&&B&&!B.over,bd=!$('build').hidden,
   else if(a==='launch'&&bd)cl('launch');else if(a==='undo'&&bd)cl('undo');else if(a==='hangar')openOvl('hangar');else if(a==='codex')openCodex();else if(a==='rec')openOvl('rec');else if(a==='gset')openOvl('gset');else if(a==='mute')$('snd').click()}
 addEventListener('keydown',e=>{
   if(KCAP){e.preventDefault();e.stopPropagation();if(e.key!=='Escape'){const k=e.key==='Backspace'?'':e.key.length===1?e.key.toLowerCase():e.key;if(k)for(const a in KB)if(KB[a]===k)KB[a]='';KB[KCAP]=k;lsSet('sbdKeys',KB)}KCAP=null;renderOvl();return}
-  if(e.key==='Escape'&&!$('ovl').hidden){closeOvl();return}
+  if(e.key==='Escape'){if(!$('ask').hidden){e.preventDefault();e.stopPropagation();askEnd(false);return}if(!$('setp').hidden){closeSet();return}if(topLayer()===$('ovl')){closeOvl();return}}
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
-  if(!$('ovl').hidden||!$('codex').hidden||!$('title').hidden||!$('story').hidden||!$('modal').hidden||!$('bcard').hidden)return;
+  if(topLayer())return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;const a=Object.keys(KB).find(x=>KB[x]&&KB[x]===k);if(!a)return;e.preventDefault();kAct(a)},true);
 /* ======================= GAME FEEL ======================= */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2441,11 +2609,11 @@ function showTitle(){if(B&&!B.over)return;closeSet();tutHide();$('modal').hidden
   T.querySelectorAll('.tl1,.tl2,.tsub,.tmenu').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
   renderTitle();setTimeout(()=>{const b=$('tmenu').querySelector('button');if(b)b.focus({preventScroll:true})},60)}
 function hideTitle(then){const T=$('title');T.classList.add('out');setTimeout(()=>{T.hidden=true;T.classList.remove('out','story');document.body.classList.remove('tmode');if(TV)TV.punch=0;then&&then()},600)}
-function titleGo(k){if(titleBusy)return;titleBusy=true;SFX.click();if(k==='new')abandonRun();
+function titleGo(k,sure){if(titleBusy)return;if(k==='new'&&!sure){SFX.click();askEndRun(()=>titleGo('new',true));return}titleBusy=true;SFX.click();if(k==='new')abandonRun();
   const go=()=>{SFX.swell();SFX.launch();if(TV)TV.punch=performance.now()/1000;setTimeout(()=>hideTitle(()=>{titleBusy=false;showBuild();window.scrollTo(0,0);if(!flagGet('sbdTut'))tutStart()}),RM?150:950)};
   if(!flagGet('sbdIntro')){$('title').classList.add('story');showStory(go)}else go()}
 $('title').addEventListener('click',e=>{const T=$('title');if(titleBusy||T.classList.contains('story'))return;const b=e.target.closest('button');if(b)titleGo(b.dataset.k);else if(!hasRun())titleGo('cont')});
-addEventListener('keydown',e=>{const T=$('title');if(T.hidden||titleBusy||T.classList.contains('story'))return;if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();titleGo('cont')}});
+addEventListener('keydown',e=>{const T=$('title');if(T.hidden||titleBusy||!$('ask').hidden||T.classList.contains('story'))return;if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();titleGo('cont')}});
 const STORY=[
   {k:'Year 412 after the Long Jump',h:'The Lantern Reach',p:['Far past the old trade lanes, a ring of mining stations circles a dying blue star. People here live on what they dig, trade and patch back together.','For three generations, nobody came looking.']},
   {k:'Now',h:'The Iron Concord',p:['An armada of rebuilt warships, led by the <b>Warden Frigate</b>, is moving from station to station, seizing reactors and pressing crews into service.','The Reach has no navy. Its last patrol went dark a week ago.']},
@@ -2466,7 +2634,8 @@ const TUT=[
   {sel:'#specs',next:1,t:'Every part needs <b>power</b>. The cockpit and reactors make it. If you use more than you make, parts switch off, so keep an eye on this readout.'},
   {sel:'#starmap',ev:'map',t:'This is the star map. Pick your next jump. Elite contacts are tougher but drop better loot.'},
   {sel:'#launch',ev:'launch',t:'Ready? <b>Launch</b> to fly out and fight the contact you picked.'},
-  {sel:'#etac',ev:'aim',next:1,t:'Tap a part on the enemy plan to target it. Only exposed parts can be hit, so shoot the armor first to reach what is behind it.'},
+  {sel:'#etac',ev:'aim',next:1,t:'Tap a part on the enemy plan to target it. Only exposed parts can be hit, so shoot the armor first to reach what is behind it.',
+    alt:{sel:'#plansBtn',t:'Tap an exposed part of the enemy ship to aim at it, or open <b>Plans</b> for a flat view. Shoot the armor first to reach what is behind it.'}},
   {sel:'#aFire',ev:'act',t:'<b>Fire</b> every powered gun at your target. The enemy shoots back after your turn.'},
   {sel:'.console',next:1,last:1,t:'Evade and Repair live here too. Spend skill points on your pilot and their <b>active skills</b> (Overcharge, Emergency shield, Evasive roll) show up here as well. Good hunting!'}];
 let tutI=-1,tutTm=0,tutEl=null,tutShown=-1;
@@ -2475,11 +2644,12 @@ function tutEnd(){if(tutI<0)return;tutI=-1;clearInterval(tutTm);flagSet('sbdTut'
 function tutHide(){$('tip').hidden=true;if(tutEl){tutEl.classList.remove('tut-hi');tutEl=null}tutShown=-1}
 function tutEvent(e){if(tutI<0)return;for(let k=tutI;k<TUT.length;k++)if(TUT[k].ev===e){tutI=k+1;if(tutI>=TUT.length)tutEnd();else{tutHide();tutPos()}return}}
 function tutPos(){if(tutI<0)return;const tip=$('tip');
-  if(!$('modal').hidden||!$('title').hidden||!$('story').hidden){tutHide();return}
-  const q=TUT[tutI],a=document.querySelector(q.sel),vis=a&&a.getClientRects().length&&a.offsetParent!==null;
-  if(!vis){if(q.sel==='#starmap'&&!$('build').hidden){tutI++;return tutPos()}tutHide();return}
+  if(!$('ask').hidden||!$('modal').hidden||!$('title').hidden||!$('story').hidden){tutHide();return}
+  const see=e=>e&&e.getClientRects().length&&e.offsetParent!==null;let q=TUT[tutI],a=document.querySelector(q.sel);
+  if(!see(a)&&q.alt){q=Object.assign({},q,q.alt);a=document.querySelector(q.sel)}
+  if(!see(a)){if(q.sel==='#starmap'&&!$('build').hidden){tutI++;return tutPos()}tutHide();return}
   if(tutEl!==a){if(tutEl)tutEl.classList.remove('tut-hi');tutEl=a;a.classList.add('tut-hi')}
-  if(tutShown!==tutI){tutShown=tutI;$('tipt').innerHTML=`<span class="tn">${tutI+1}/${TUT.length}</span> ${q.t}`;$('tipnext').hidden=!q.next;$('tipnext').textContent=q.last?'Got it':'Next';tip.hidden=false;
+  if(tutShown!==tutI+q.sel){tutShown=tutI+q.sel;$('tipt').innerHTML=`<span class="tn">${tutI+1}/${TUT.length}</span> ${q.t}`;$('tipnext').hidden=!q.next;$('tipnext').textContent=q.last?'Got it':'Next';tip.hidden=false;
     const r0=a.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)a.scrollIntoView({block:r0.height>innerHeight*.6?'start':'center',behavior:RM?'auto':'smooth'})}
   const r=a.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,W=document.documentElement.clientWidth;
   const x=Math.max(16,Math.min(W-16-tw,r.left+r.width/2-tw/2));let y,cls='';
@@ -2488,7 +2658,7 @@ function tutPos(){if(tutI<0)return;const tip=$('tip');
 addEventListener('resize',()=>tutPos());addEventListener('scroll',()=>tutPos(),{passive:true});
 $('tipnext').onclick=()=>{SFX.click();if(TUT[tutI]&&TUT[tutI].last)return tutEnd();tutI++;if(tutI>=TUT.length)tutEnd();else{tutHide();tutPos()}};
 $('tipskip').onclick=()=>{SFX.click();tutEnd()};
-function closeSet(){$('setp').hidden=true;$('setb').setAttribute('aria-expanded','false')}
+function closeSet(){if($('setp').contains(document.activeElement))$('setb').focus({preventScroll:true});$('setp').hidden=true;$('setb').setAttribute('aria-expanded','false')}
 $('setb').onclick=e=>{e.stopPropagation();const p=$('setp'),open=p.hidden;closeSet();SFX.click();if(!open)return;const inB=!!(B&&!B.over);p.hidden=false;$('setb').setAttribute('aria-expanded','true');
   p.querySelectorAll('button').forEach(b=>b.disabled=inB&&!['voice','codex','rec','gset'].includes(b.dataset.s));$('setn').hidden=!inB};
 $('setp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;closeSet();SFX.click();const k=b.dataset.s;
